@@ -8,7 +8,7 @@ This project is an autonomous build of a full-stack Django-based learning platfo
 
 - [x] Initialize Git
 - [x] Create .gitignore
-- [ ] Install dependencies
+- [x] Install dependencies
 - [ ] Initialize Django with a Custom User Model
 - [ ] Create Dockerfile
 - [ ] Create docker-compose.yml
