@@ -283,7 +283,7 @@ class Command(BaseCommand):
         def open_notes():
             nonlocal notes_open
             if not notes_open:
-                content_lines.append("<div class=\"notes-panel\"><h4>Notes</h4><ul>")
+                content_lines.append("<div class=\"notes-block\"><h4>Notes</h4><ul>")
                 notes_open = True
 
         def close_notes():
