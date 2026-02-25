@@ -1,0 +1,21 @@
+<li>
+  <div>
+    <a class="d-block" href="#" hx-get="{% url 'core:sidebar_partial' %}" hx-trigger="" hx-swap="none">{{ category.name }}</a>
+  </div>
+  {% if category.topics.exists %}
+    <ul>
+      {% for topic in category.topics.all %}
+        <li>
+          <a href="#" hx-get="{% url 'core:topic_detail' topic.pk %}" hx-target="#content-pane" hx-swap="innerHTML">{{ topic.title }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if category.get_children.count %}
+    <ul>
+      {% for child in category.get_children %}
+        {% include 'core/partials/_category_node.html' with category=child %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+</li>
