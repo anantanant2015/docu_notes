@@ -443,7 +443,7 @@
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         html.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);
-        
+
         // Update icon
         const icon = document.getElementById('theme-icon');
         icon.textContent = newTheme === 'dark' ? 'light_mode' : 'dark_mode';
@@ -471,7 +471,7 @@
         topicSections.forEach(section => {
           const sectionTop = section.offsetTop;
           const sectionHeight = section.offsetHeight;
-          
+
           if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
             currentSection = section;
           }
@@ -479,7 +479,7 @@
 
         if (currentSection) {
           const topicId = currentSection.getAttribute('data-topic-id');
-          
+
           // Update active link
           let activeLink = null;
           topicLinks.forEach(link => {
@@ -511,7 +511,7 @@
           e.preventDefault();
           const targetId = this.getAttribute('href').substring(1);
           const targetSection = document.getElementById(targetId);
-          
+
           if (targetSection) {
             const headerHeight = 64;
             const targetPosition = targetSection.offsetTop - headerHeight - 16;
