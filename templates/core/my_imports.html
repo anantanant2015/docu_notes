@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Imports - DocuNotes{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h2">
+                    <i class="bi bi-folder"></i> My Imported Documents
+                </h1>
+                <a href="{% url 'core:import_document' %}" class="btn btn-primary">
+                    <i class="bi bi-upload"></i> Import New Document
+                </a>
+            </div>
+
+            <div class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle"></i>
+                <strong>Coming Soon!</strong> This page will show all documents you've imported.
+                You'll be able to organize them by category and manage your personal knowledge base.
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm text-center p-5">
+                        <div class="mb-3">
+                            <i class="bi bi-file-earmark-pdf" style="font-size: 3rem; color: #d32f2f;"></i>
+                        </div>
+                        <h5 class="card-title">PDF Documents</h5>
+                        <p class="card-text text-muted">Import and organize PDF files</p>
+                        <small class="text-muted">0 documents</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm text-center p-5">
+                        <div class="mb-3">
+                            <i class="bi bi-book" style="font-size: 3rem; color: #1976d2;"></i>
+                        </div>
+                        <h5 class="card-title">EPUB Books</h5>
+                        <p class="card-text text-muted">Import and organize EPUB files</p>
+                        <small class="text-muted">0 documents</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm text-center p-5">
+                        <div class="mb-3">
+                            <i class="bi bi-file-word" style="font-size: 3rem; color: #0078d4;"></i>
+                        </div>
+                        <h5 class="card-title">Word Documents</h5>
+                        <p class="card-text text-muted">Import and organize DOCX files</p>
+                        <small class="text-muted">0 documents</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm text-center p-5">
+                        <div class="mb-3">
+                            <i class="bi bi-file-earmark-spreadsheet" style="font-size: 3rem; color: #107c10;"></i>
+                        </div>
+                        <h5 class="card-title">Spreadsheets</h5>
+                        <p class="card-text text-muted">Import and organize XLSX files</p>
+                        <small class="text-muted">0 documents</small>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-5">
+
+            <div class="card bg-light border-0">
+                <div class="card-body text-center py-5">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-hand-index-thumb"></i> How It Works
+                    </h5>
+                    <p class="card-text text-muted mb-4">
+                        Click "Import New Document" to upload your files and start building your personalized knowledge base.
+                        You'll be able to add notes, search content, and track your progress.
+                    </p>
+                    <a href="{% url 'core:import_document' %}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right"></i> Get Started
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 text-center">
+                        <div class="col-6">
+                            <h3 class="text-primary mb-1">0</h3>
+                            <small class="text-muted">Documents</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-primary mb-1">0</h3>
+                            <small class="text-muted">Notes</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Features</h5>
+                </div>
+                <div class="card-body small">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Multi-Format Support</strong>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Contextual Notes</strong>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Full Search</strong>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>AI Summaries</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -11,7 +11,7 @@ def index(request):
     """
     if not request.user.is_authenticated:
         return render(request, "core/welcome.html")
-    
+
     # For authenticated users, show the main learning page
     root_categories = Category.get_root_nodes()
     first_topic = None
@@ -212,3 +212,33 @@ def submit_quiz(request, pk):
         return render(request, "core/partials/quiz_result.html", context)
 
     return render(request, "core/quiz_result.html", context)
+
+
+@login_required
+def my_imports(request):
+    """
+    Display user's imported documents.
+    Phase 2 feature: User-specific imported documents management.
+    """
+    context = {
+        "page_title": "My Imports",
+        "message": "Your imported documents will appear here.",
+    }
+    return render(request, "core/my_imports.html", context)
+
+
+@login_required
+def import_document(request):
+    """
+    Import documents (PDF, EPUB, DOCX, TXT, XLSX).
+    Phase 2 feature: File upload and parsing.
+    """
+    if request.method == "POST":
+        # TODO: Implement file upload and parsing logic
+        pass
+
+    context = {
+        "page_title": "Import Document",
+        "message": "Document import feature is coming soon.",
+    }
+    return render(request, "core/import_document.html", context)

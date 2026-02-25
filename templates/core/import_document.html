@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Import Document - DocuNotes{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <a href="{% url 'core:my_imports' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Back to My Imports
+                </a>
+            </div>
+
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white py-4">
+                    <h2 class="mb-0">
+                        <i class="bi bi-cloud-upload"></i> Import Your Documents
+                    </h2>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Feature in Development!</strong> Document import functionality is being implemented.
+                        We'll support PDF, EPUB, DOCX, TXT, and XLSX formats.
+                    </div>
+
+                    <form id="import-form" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="document-file" class="form-label fw-bold">
+                                <i class="bi bi-file-earmark"></i> Select Document
+                            </label>
+                            <div class="input-group">
+                                <input type="file" class="form-control" id="document-file" name="document"
+                                    accept=".pdf,.epub,.docx,.txt,.xlsx" placeholder="Choose a file" required>
+                                <span class="input-group-text">
+                                    <i class="bi bi-folder-open"></i>
+                                </span>
+                            </div>
+                            <small class="form-text text-muted d-block mt-2">
+                                Supported formats: PDF, EPUB, DOCX, TXT, XLSX (Max 50MB)
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="document-title" class="form-label fw-bold">
+                                <i class="bi bi-type"></i> Document Title
+                            </label>
+                            <input type="text" class="form-control" id="document-title" name="title"
+                                placeholder="Enter a title for this document" required>
+                            <small class="form-text text-muted">
+                                This will help you organize and find your documents.
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="document-category" class="form-label fw-bold">
+                                <i class="bi bi-folder"></i> Category (Optional)
+                            </label>
+                            <input type="text" class="form-control" id="document-category" name="category"
+                                placeholder="e.g., Python, Web Development, AI/ML">
+                            <small class="form-text text-muted">
+                                Group similar documents together.
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="document-description" class="form-label fw-bold">
+                                <i class="bi bi-chat-left-text"></i> Description (Optional)
+                            </label>
+                            <textarea class="form-control" id="document-description" name="description"
+                                rows="3" placeholder="Add notes about this document..."></textarea>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="create-notes" name="create_notes">
+                                    <label class="form-check-label" for="create-notes">
+                                        Create linked notes for this document
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="extract-code" name="extract_code">
+                                    <label class="form-check-label" for="extract-code">
+                                        Auto-extract code snippets (if available)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
+                            <a href="{% url 'core:my_imports' %}" class="btn btn-secondary">
+                                <i class="bi bi-x"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg" disabled>
+                                <i class="bi bi-cloud-upload"></i> Import Document
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-top">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card border-start border-primary border-4">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="bi bi-lightning-fill text-warning"></i> Quick Tips
+                                </h5>
+                                <ul class="list-unstyled small mb-0">
+                                    <li><strong>PDF:</strong> Maintains formatting and images</li>
+                                    <li><strong>EPUB:</strong> Perfect for books and ebooks</li>
+                                    <li><strong>DOCX:</strong> Full document support</li>
+                                    <li><strong>TXT/XLSX:</strong> Plain text and spreadsheets</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-start border-success border-4">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="bi bi-star-fill text-warning"></i> Pro Features
+                                </h5>
+                                <ul class="list-unstyled small mb-0">
+                                    <li>✓ AI-powered summaries</li>
+                                    <li>✓ Contextual note-taking</li>
+                                    <li>✓ Full-text search</li>
+                                    <li>✓ Quiz generation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Disable submit button until form has content
+    const form = document.getElementById('import-form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const fileInput = document.getElementById('document-file');
+    const titleInput = document.getElementById('document-title');
+
+    function updateSubmitButton() {
+        submitBtn.disabled = !fileInput.value || !titleInput.value;
+    }
+
+    fileInput.addEventListener('change', updateSubmitButton);
+    titleInput.addEventListener('input', updateSubmitButton);
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Document import will be available soon!');
+    });
+</script>
+{% endblock %}

@@ -10,4 +10,6 @@ urlpatterns = [
     path("topic/<int:pk>/quiz/submit/", views.submit_quiz, name="submit_quiz"),
     path("partials/sidebar/", views.sidebar_partial, name="sidebar_partial"),
     path("api/execute/", views.execute_code, name="execute_code"),
+    path("my-imports/", views.my_imports, name="my_imports"),
+    path("import/", views.import_document, name="import_document"),
 ]
