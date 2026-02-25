@@ -5,16 +5,25 @@ from django.db import models
 class CustomUser(AbstractUser):
     """
     Custom User model extending Django's AbstractUser.
-    Provides flexibility for future user-specific fields.
+    Supports instructor/student roles and allows future extensibility.
     """
-
     is_instructor = models.BooleanField(
-        default=False, help_text="Is this user an instructor?"
+        default=False,
+        help_text="Is this user an instructor?"
     )
-    is_student = models.BooleanField(default=True, help_text="Is this user a student?")
-    bio = models.TextField(blank=True, null=True, help_text="User biography")
+    is_student = models.BooleanField(
+        default=True,
+        help_text="Is this user a student?"
+    )
+    bio = models.TextField(
+        blank=True,
+        null=True,
+        help_text="User biography"
+    )
     profile_picture = models.ImageField(
-        upload_to="profile_pictures/", blank=True, null=True
+        upload_to="profile_pictures/",
+        blank=True,
+        null=True
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

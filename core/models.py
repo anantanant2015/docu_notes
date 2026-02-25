@@ -8,11 +8,16 @@ User = get_user_model()
 class Category(MP_Node):
     """
     Nested Category structure using Modified Preorder Traversal Tree (via django-treebeard).
-    Allows for hierarchical organization of learning content.
+    Allows hierarchical organization of learning content (MPPT Tree).
     """
     name = models.CharField(max_length=255, unique=True)
     description = models.TextField(blank=True, null=True)
-    icon = models.CharField(max_length=50, blank=True, null=True, help_text="Icon class or emoji")
+    icon = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True,
+        help_text="Icon class or emoji"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -30,13 +35,21 @@ class Topic(models.Model):
     """
     Core learning unit. Belongs to a Category and contains learning content.
     """
-    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="topics")
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE,
+        related_name="topics"
+    )
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
     content = models.TextField(help_text="Main learning content for this topic")
     difficulty_level = models.CharField(
         max_length=20,
-        choices=[('beginner', 'Beginner'), ('intermediate', 'Intermediate'), ('advanced', 'Advanced')],
+        choices=[
+            ('beginner', 'Beginner'),
+            ('intermediate', 'Intermediate'),
+            ('advanced', 'Advanced')
+        ],
         default='beginner'
     )
     order = models.PositiveIntegerField(default=0)
@@ -55,11 +68,13 @@ class Topic(models.Model):
 class Note(models.Model):
     """
     Content blocks linked to Topics.
-    Allows for structured bullet points, code snippets, etc.
+    Allows for structured bullet points, code snippets, tips, etc.
     """
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="notes")
     title = models.CharField(max_length=255)
-    content = models.TextField(help_text="Note content - can include code snippets, lists, etc.")
+    content = models.TextField(
+        help_text="Note content - can include code snippets, lists, etc."
+    )
     note_type = models.CharField(
         max_length=20,
         choices=[
@@ -87,14 +102,26 @@ class Question(models.Model):
     """
     Quiz questions linked to Topics.
     """
-    topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="questions")
+    topic = models.ForeignKey(
+        Topic,
+        on_delete=models.CASCADE,
+        related_name="questions"
+    )
     question_text = models.TextField(help_text="The quiz question")
     question_type = models.CharField(
         max_length=20,
-        choices=[('single', 'Single Choice'), ('multiple', 'Multiple Choice'), ('text', 'Text Answer')],
+        choices=[
+            ('single', 'Single Choice'),
+            ('multiple', 'Multiple Choice'),
+            ('text', 'Text Answer')
+        ],
         default='single'
     )
-    explanation = models.TextField(blank=True, null=True, help_text="Explanation shown after answering")
+    explanation = models.TextField(
+        blank=True,
+        null=True,
+        help_text="Explanation shown after answering"
+    )
     order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -111,9 +138,16 @@ class Choice(models.Model):
     """
     Answer choices for Questions.
     """
-    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="choices")
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE,
+        related_name="choices"
+    )
     choice_text = models.TextField(help_text="The answer choice")
-    is_correct = models.BooleanField(default=False, help_text="Is this the correct answer?")
+    is_correct = models.BooleanField(
+        default=False,
+        help_text="Is this the correct answer?"
+    )
     order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -130,10 +164,22 @@ class UserProgress(models.Model):
     """
     Track user progress through topics and quiz results.
     """
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="progress")
-    topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="user_progress")
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="progress"
+    )
+    topic = models.ForeignKey(
+        Topic,
+        on_delete=models.CASCADE,
+        related_name="user_progress"
+    )
     is_completed = models.BooleanField(default=False)
-    quiz_score = models.FloatField(null=True, blank=True, help_text="Quiz score as a percentage")
+    quiz_score = models.FloatField(
+        null=True,
+        blank=True,
+        help_text="Quiz score as a percentage"
+    )
     last_attempted = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

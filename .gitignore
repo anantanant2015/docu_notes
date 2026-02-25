@@ -7,11 +7,19 @@ db.sqlite3
 *.pyc
 __pycache__/
 
-# Environment
+# Environment & Virtual Environments
 .env
+venv/
+.venv/
 
 # Temporary files
 temp/docs/
 
 # OS-specific
 .DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

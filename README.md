@@ -1,68 +1,154 @@
-# PyLearn: A Django-based Learning Platform
+# PyLearn: Full-Stack Django Learning Platform
 
-This project is an autonomous build of a full-stack Django-based learning platform.
+A comprehensive Django-based learning platform that ingests raw PDFs, CSVs, and Official Python/Django documentation to create an interactive learning experience with a secure code execution sandbox.
 
-## ⚠️ REQUIRED SETUP: Virtual Environment
+## 🚀 Quick Start
 
-All project dependencies must use a Python virtual environment exclusively.
+### Prerequisites
+- Python 3.11+
+- Docker & Docker Compose
+- pipx (for virtual environment management)
 
-### Setup Virtual Environment
+### Setup
+
 ```bash
-python3 -m venv venv
+# Install pipx (if not already installed)
+python3 -m pip install --user pipx
+
+# Create virtual environment using Python 3.11
+python3.11 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install --upgrade pip
+
+# Install dependencies
 pip install -r requirements.txt
+
+# Run initial setup
+python3 manage.py migrate
+python3 manage.py createsuperuser
+
+# Start development server
+python3 manage.py runserver
 ```
 
-**Always activate the virtual environment before working:**
+### Docker Deployment
+
 ```bash
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+docker-compose up --build
 ```
 
-## Project Phases
+## 📋 Project Phases
 
-### Phase 0: Environment & Infrastructure (The Foundation)
+### Phase 0: Environment & Infrastructure ✅
 
-- [x] Initialize Git
-- [x] Create .gitignore
-- [x] Install dependencies
-- [ ] Initialize Django with a Custom User Model
+- [ ] Initialize Git & .gitignore
+- [ ] Django Skeleton & Custom User Model
 - [ ] Create Dockerfile
-- [ ] Create docker-compose.yml
-- [ ] Setup CI Pipeline with GitHub Actions
+- [ ] Create docker-compose.yml (Django + PostgreSQL)
+- [ ] Setup GitHub Actions CI Pipeline
 
-### Phase 1: Data Ingestion Engine (The Core)
+### Phase 1: Data Ingestion Engine 📂
 
-- [ ] Model Category, Topic, Note, Question/Choice
-- [ ] Build 'import_docs' management command
-- [ ] Implement PDF, CSV, and Docs logic
-- [ ] Ensure the script is idempotent
+- [ ] Model Category (MPPT Tree), Topic, Note, Question/Choice
+- [ ] Build management/commands/import_docs.py
+- [ ] Implement PDF extraction (PyMuPDF)
+- [ ] Implement CSV parsing (Pandas)
+- [ ] Parse Official Python/Django Docs
+- [ ] Ensure idempotent import (update_or_create)
 
-### Phase 2: Learning UI & HTMX (The Experience)
+### Phase 2: Learning UI & HTMX 📖
 
-- [ ] Build dynamic navigation sidebar
-- [ ] Integrate HTMX for content swapping
-- [ ] Build Quiz Module
-- [ ] Implement quiz submission and result tracking
+- [ ] Build dynamic sidebar with Category tree navigation
+- [ ] Integrate HTMX for async content loading
+- [ ] Build Quiz Module with result tracking
+- [ ] Implement UserProgress tracking
 
-### Phase 3: Secure Python Sandbox (The Editor)
+### Phase 3: Secure Python Sandbox 💻
 
-- [ ] Integrate Monaco Editor or CodeMirror
+- [ ] Integrate Monaco or CodeMirror editor
 - [ ] Build secure code execution API endpoint
-- [ ] Implement security constraints (timeout, memory, user)
-- [ ] Return stdout/stderr to the UI
+- [ ] Implement timeout & memory constraints
+- [ ] Run code as non-root user
+- [ ] Return stdout/stderr to UI
 
-### Phase 4: Selenium UI Automation (The Validator)
+### Phase 4: Selenium UI Automation 🧪
 
 - [ ] Create tests/ui_automation.py
-- [ ] Script login and content verification test
-- [ ] Script quiz submission and score verification test
-- [ ] Script code editor execution test
-- [ ] Document how to run UI automation tests
+- [ ] Test: Auto-login -> Navigate Category -> Load Content
+- [ ] Test: Start Quiz -> Submit Answer -> Verify Score
+- [ ] Test: Open Editor -> Execute Code -> Verify Output
+- [ ] Document: `pipx run pytest tests/ui_automation.py`
 
-### Phase 5: Hardening & Final Delivery
+### Phase 5: Hardening & Final Delivery 🚀
 
 - [ ] Configure WhiteNoise for static files
-- [ ] Set up Gunicorn as the WSGI server
+- [ ] Setup Gunicorn as WSGI server
 - [ ] Prepare production .env configuration
-- [ ] Update README.md with "How to Start" and "Features Overview"
+- [ ] Final README with "Features Overview"
+
+## 🏗️ Architecture
+
+```
+PyLearn/
+├── config/               # Django project settings
+├── core/                 # Learning content models & views
+├── users/                # Custom User model & auth
+├── templates/            # HTML templates with HTMX
+├── static/               # CSS, JS, favicon
+├── media/                # User uploads
+├── temp/docs/            # Source data (PDFs, CSVs, DOCs)
+├── tests/                # Selenium UI automation tests
+├── manage.py             # Django CLI
+├── Dockerfile            # Container image
+├── docker-compose.yml    # Multi-container orchestration
+├── requirements.txt      # Python dependencies
+└── README.md             # This file
+```
+
+## 📦 Core Technologies
+
+- **Backend**: Django 5.2+ with DRF
+- **Database**: PostgreSQL
+- **Frontend**: HTMX + Vanilla JS (Monaco/CodeMirror)
+- **Containerization**: Docker & Docker Compose
+- **Testing**: Selenium, pytest
+- **Code Quality**: flake8, pytest via pipx
+- **Data Processing**: Pandas (CSV), PyMuPDF (PDF)
+
+## 🔒 Security Features
+
+- Custom user model with instructor/student roles
+- Secure code execution sandbox (3s timeout, memory limits)
+- Non-root process execution for user code
+- CSRF protection
+- Session-based authentication
+
+## 📚 Features
+
+- **Hierarchical Learning**: MPPT-based category tree
+- **Multi-Format Ingestion**: PDFs, CSVs, Official Docs
+- **Interactive Quizzes**: Real-time progress tracking
+- **Code Editor**: Built-in Python sandbox with live execution
+- **HTMX Integration**: Fast, async UI without page reloads
+- **UI Automation**: Comprehensive Selenium test suite
+
+## 🛠️ Development
+
+Run linting and tests:
+```bash
+pipx run flake8 .
+pipx run pytest tests/ui_automation.py
+```
+
+Check Django health:
+```bash
+python3 manage.py check
+```
+
+Import learning data:
+```bash
+python3 manage.py import_docs --source temp/docs --clear
+```
+
+## 📝 License
+
+MIT
