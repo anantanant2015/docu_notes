@@ -1,0 +1,14 @@
+<article class="p-4">
+  <h2>{{ topic.title }}</h2>
+  <p class="text-muted">Category: {{ topic.category.name }} • {{ topic.difficulty_level }}</p>
+  <div class="mt-3">{{ topic.content|linebreaks }}</div>
+  {% if topic.notes.exists %}
+    <hr>
+    <h5>Notes</h5>
+    <ul>
+      {% for note in topic.notes.all %}
+        <li>{{ note.title }} - {{ note.content|truncatewords:30 }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</article>

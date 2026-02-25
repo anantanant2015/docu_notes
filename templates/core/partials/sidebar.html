@@ -1,0 +1,17 @@
+<div class="p-3">
+  <h5>Categories</h5>
+  <ul class="list-unstyled">
+    {% for cat in categories %}
+      <li>
+        <strong>{{ cat.name }}</strong>
+        <ul>
+          {% for topic in cat.get_children|default:cat.get_children %}
+            {% for t in topic.get_children %}{% endfor %}
+          {% endfor %}
+        </ul>
+      </li>
+    {% empty %}
+      <li>No categories yet.</li>
+    {% endfor %}
+  </ul>
+</div>
