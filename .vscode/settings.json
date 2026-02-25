@@ -1,0 +1,26 @@
+{
+  "chat.tools.terminal.autoApprove": {
+    "pip": true,
+    "/^source venv/bin/activate && pip install -r requirements\\.txt$/": {
+      "approve": true,
+      "matchCommandLine": true
+    },
+    "/^source venv/bin/activate && pip install -r requirements\\.txt 2>&1 \\| tail -20$/": {
+      "approve": true,
+      "matchCommandLine": true
+    },
+    "/^source venv/bin/activate && pip search django-mppt 2>&1 \\| head -20 \\|\\| echo \"pip search not available, checking PyPI directly\"$/": {
+      "approve": true,
+      "matchCommandLine": true
+    },
+    "django-admin": true,
+    "/^source venv/bin/activate && cd /home/vyommi/proj/python-django-notes && python manage\\.py startapp users$/": {
+      "approve": true,
+      "matchCommandLine": true
+    },
+    "/^source venv/bin/activate && cd /home/vyommi/proj/python-django-notes && python manage\\.py startapp core$/": {
+      "approve": true,
+      "matchCommandLine": true
+    }
+  }
+}

@@ -2,6 +2,23 @@
 
 This project is an autonomous build of a full-stack Django-based learning platform.
 
+## ⚠️ REQUIRED SETUP: Virtual Environment
+
+All project dependencies must use a Python virtual environment exclusively.
+
+### Setup Virtual Environment
+```bash
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+**Always activate the virtual environment before working:**
+```bash
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
 ## Project Phases
 
 ### Phase 0: Environment & Infrastructure (The Foundation)
