@@ -1,0 +1,17 @@
+# Ignore patterns for the PyLearn project
+
+# Django
+db.sqlite3
+/static/
+/media/
+*.pyc
+__pycache__/
+
+# Environment
+.env
+
+# Temporary files
+temp/docs/
+
+# OS-specific
+.DS_Store
