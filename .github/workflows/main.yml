@@ -1,3 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: Install pipx
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --user pipx
+          python -m pipx ensurepath || true
+          export PATH=$HOME/.local/bin:$PATH
+
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run flake8 via pipx
+        run: |
+          export PATH=$HOME/.local/bin:$PATH
+          python -m pipx run flake8 .
+
+      - name: Run tests via pipx
+        run: |
+          export PATH=$HOME/.local/bin:$PATH
+          python -m pipx run pytest -q
 name: CI Pipeline
 
 on:
