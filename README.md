@@ -22,7 +22,7 @@ pip install -r requirements.txt
 # Initialize database
 python3 manage.py migrate
 
-# Create superuser  
+# Create superuser
 python3 manage.py createsuperuser
 
 # Start development server
@@ -62,7 +62,71 @@ python3 manage.py import_docs --source temp/docs --clear
 
 ### Phase 1: Data Ingestion Engine ✅ COMPLETED
 
-- [x] Models: Category (MPPT Tree), Topic, Note, Question, Choice, UserProgress
+## PyLearn: Full-Stack Django Learning Platform
+
+A comprehensive Django-based learning platform that ingests raw PDFs, CSVs, and official Python/Django documentation to create an interactive learning experience with a secure code execution sandbox.
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Python 3.10+
+- Docker & Docker Compose
+- pip and venv
+
+### Development Setup
+
+```bash
+# Create virtual environment
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Initialize database
+python3 manage.py migrate
+
+# Create superuser
+python3 manage.py createsuperuser
+
+# Start development server
+python3 manage.py runserver
+
+# Access admin panel
+# http://localhost:8000/admin
+```
+
+### Docker Deployment
+
+```bash
+docker-compose up --build
+# Access at http://localhost:8000
+```
+
+### Import Learning Data
+
+```bash
+# Import from temp/docs directory
+python3 manage.py import_docs --source temp/docs
+
+# Also clear existing data before import
+python3 manage.py import_docs --source temp/docs --clear
+```
+
+## 📋 Project Phases
+
+### Phase 0: Environment & Infrastructure ✅ COMPLETED
+
+- [x] Initialize Git & .gitignore
+- [x] Django Project Setup with Custom User Model (AbstractUser)
+- [x] requirements.txt with all dependencies
+- [x] Create Dockerfile (python:3.11-slim with Gunicorn)
+- [x] Create docker-compose.yml with Django web + PostgreSQL services
+- [x] Setup GitHub Actions CI Pipeline (.github/workflows/main.yml)
+
+### Phase 1: Data Ingestion Engine ✅ COMPLETED
+
+- [x] Models: Category (MP_Node tree via django-treebeard), Topic, Note, Question, Choice, UserProgress
 - [x] Django Admin panel with full CRUD operations
   - TreeAdmin for hierarchical categories
   - Inline admin for quiz choices
@@ -73,16 +137,6 @@ python3 manage.py import_docs --source temp/docs --clear
   - Text/Markdown file support
   - Idempotent import with update_or_create pattern
   - Detailed progress output with emoji indicators
-
-### Phase 2: Learning UI & HTMX 📖 IN PROGRESS
-
-- [ ] Create templates directory and base template
-- [ ] Build sidebar with recursive Category tree navigation
-- [ ] Integrate HTMX for async content loading
-- [ ] Build Topic view with content display
-- [ ] Build Quiz Module with question rendering
-- [ ] Implement UserProgress tracking
-- [ ] Add progress bar and score display
 
 ### Phase 2: Learning UI & HTMX 📖 IN PROGRESS
 
@@ -182,8 +236,8 @@ PyLearn/
 ## 📚 Features Overview
 
 ### Learning Organization
-- **Hierarchical Categories**: MPPT tree structure for unlimited nesting
-- **Topics**: Core learning units with difficulty levels  
+- **Hierarchical Categories**: MP_Node tree structure (django-treebeard) for unlimited nesting
+- **Topics**: Core learning units with difficulty levels
 - **Notes**: Supplementary content (text, code, tips, warnings, examples)
 - **Quiz Engine**: Questions with multiple choice or text answers
 - **Progress Tracking**: User completion status and scores per topic
@@ -294,7 +348,7 @@ User (CustomUser)
   ├── one-to-many → UserProgress
   └── one-to-many → [profile data]
 
-Category (MPPT Tree)
+Category (MP_Node tree)
   └── one-to-many → Topic
 
 Topic
@@ -338,6 +392,6 @@ Contributions welcome! Please ensure:
 
 ---
 
-**Status**: Phase 0 & 1 Complete | Phase 2 In Progress  
-**Last Updated**: 2026-02-25  
-**Pythonversion**: 3.10+
+**Status**: Phase 0 & 1 Complete | Phase 2 In Progress
+**Last Updated**: 2026-02-25
+**Python version**: 3.10+
