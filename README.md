@@ -84,14 +84,16 @@ python3 manage.py import_docs --source temp/docs --clear
 - [x] Implement UserProgress tracking
 - [x] Add progress bar and score display
 
-### Phase 3: Secure Python Sandbox 💻
+### Phase 3: Secure Python Sandbox 💻 IN PROGRESS
 
-- [ ] Integrate Monaco or CodeMirror editor
-- [ ] Build secure code execution API endpoint
-- [ ] Implement timeout constraints (3s max)
-- [ ] Implement memory limits
-- [ ] Run code as non-root user
-- [ ] Return stdout/stderr to UI console
+- [ ] Integrate CodeMirror editor with syntax highlighting
+- [x] Build secure code execution API endpoint (existing)
+- [x] Implement timeout constraints (3s max - existing)
+- [x] Implement memory limits (existing)
+- [x] Run code as non-root user (existing)
+- [x] Return stdout/stderr to UI console (existing)
+- [ ] Add editor UI with live output console
+- [ ] Implement code execution trigger (Ctrl+Enter or Run button)
 
 ### Phase 4: Selenium UI Automation 🧪
 
@@ -193,11 +195,13 @@ PyLearn/
 - **Progress Tracking**: User progress dashboard with scores and completion status
 - **Expanded Content View**: Full-width content display for better readability
 
-### Code Sandbox (Phase 3 - Next)
-- **Monaco/CodeMirror Editor**: Syntax highlighting and autocomplete
+### Code Sandbox (Phase 3 - In Progress)
+- **CodeMirror Editor**: Syntax highlighting with Python mode
+- **Live Code Execution**: Run Python code with single click
 - **Secure Execution**: 3-second timeout, memory limits
-- **Live Output**: Console-like feedback
-- **Error Handling**: Detailed error messages
+- **Live Output Console**: Real-time stdout/stderr display
+- **Error Handling**: Detailed error messages and stack traces
+- **Keyboard Shortcuts**: Ctrl+Enter to execute code
 
 ## 🛠️ Development Commands
 

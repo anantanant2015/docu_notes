@@ -1,0 +1,246 @@
+<!-- CodeMirror CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+
+<div class="code-editor-container mt-4">
+  <div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+      <h6 class="mb-0">💻 Code Editor</h6>
+      <div>
+        <button id="execute-btn" class="btn btn-sm btn-success">▶ Execute (Ctrl+Enter)</button>
+        <button id="clear-btn" class="btn btn-sm btn-outline-light">🔄 Clear</button>
+      </div>
+    </div>
+    
+    <div class="card-body p-0">
+      <!-- Editor -->
+      <div class="editor-wrapper">
+        <textarea id="code-editor" class="form-control" placeholder="# Write your Python code here...">
+# Example: Write your Python code here
+print("Hello, PyLearn!")
+</textarea>
+      </div>
+      
+      <!-- Output Console -->
+      <div class="console-wrapper">
+        <div class="console-header bg-dark text-white p-2">
+          <small>📤 Output</small>
+        </div>
+        <div id="console-output" class="console-output">
+          <div class="text-muted small p-2">Code output will appear here...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CodeMirror JavaScript -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+
+<style>
+  .code-editor-container {
+    margin-top: 2rem;
+  }
+  
+  .editor-wrapper {
+    border-bottom: 1px solid #ddd;
+    min-height: 250px;
+  }
+  
+  .CodeMirror {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    height: 250px !important;
+    background: #272822 !important;
+    color: #f8f8f2 !important;
+  }
+  
+  .CodeMirror-gutters {
+    background-color: #272822 !important;
+    border-right: 1px solid #444 !important;
+  }
+  
+  .CodeMirror-linenumber {
+    color: #858585 !important;
+  }
+  
+  .console-wrapper {
+    border-top: 1px solid #ddd;
+  }
+  
+  .console-output {
+    min-height: 150px;
+    max-height: 300px;
+    overflow-y: auto;
+    background: #f5f5f5;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 0;
+  }
+  
+  .console-output .output-line {
+    padding: 4px 8px;
+    border-bottom: 1px solid #eee;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+  
+  .console-output .output-line.stdout {
+    color: #333;
+  }
+  
+  .console-output .output-line.stderr {
+    color: #d32f2f;
+    background: #ffebee;
+  }
+  
+  .console-output .output-line.error {
+    color: #d32f2f;
+    background: #ffcdd2;
+    font-weight: bold;
+  }
+  
+  .console-output .output-line.timeout {
+    color: #f57c00;
+    background: #ffe0b2;
+  }
+  
+  .console-output .output-empty {
+    color: #999;
+    font-style: italic;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize CodeMirror
+    const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+      mode: 'python',
+      theme: 'monokai',
+      lineNumbers: true,
+      indentUnit: 4,
+      lineWrapping: true,
+      styleActiveLine: true,
+      matchBrackets: true,
+      autoCloseBrackets: true,
+      extraKeys: {
+        'Ctrl-Enter': executeCode,
+        'Cmd-Enter': executeCode,
+      }
+    });
+    
+    const executeBtn = document.getElementById('execute-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const consoleOutput = document.getElementById('console-output');
+    
+    // Execute button click
+    executeBtn.addEventListener('click', executeCode);
+    
+    // Clear button click
+    clearBtn.addEventListener('click', function() {
+      editor.setValue('');
+      consoleOutput.innerHTML = '<div class="text-muted small p-2">Code output will appear here...</div>';
+    });
+    
+    // Execute code function
+    function executeCode(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      
+      const code = editor.getValue();
+      if (!code.trim()) {
+        consoleOutput.innerHTML = '<div class="output-line error">Please write some code first.</div>';
+        return;
+      }
+      
+      // Show loading state
+      executeBtn.disabled = true;
+      executeBtn.innerHTML = '⏳ Executing...';
+      consoleOutput.innerHTML = '<div class="text-muted small p-2">Running code...</div>';
+      
+      // Send code to backend
+      fetch('{% url "core:execute_code" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: JSON.stringify({ code: code })
+      })
+      .then(response => response.json())
+      .then(data => {
+        consoleOutput.innerHTML = '';
+        
+        if (data.error) {
+          if (data.error === 'timeout') {
+            consoleOutput.innerHTML = '<div class="output-line timeout">⏱ Code execution timeout (max 3s)</div>';
+          } else {
+            consoleOutput.innerHTML = '<div class="output-line error">❌ ' + data.error + '</div>';
+          }
+        } else {
+          // Display stdout
+          if (data.stdout) {
+            const lines = data.stdout.split('\n');
+            lines.forEach(line => {
+              if (line || line === '') {
+                const div = document.createElement('div');
+                div.className = 'output-line stdout';
+                div.textContent = line;
+                consoleOutput.appendChild(div);
+              }
+            });
+          }
+          
+          // Display stderr
+          if (data.stderr) {
+            const lines = data.stderr.split('\n');
+            lines.forEach(line => {
+              if (line) {
+                const div = document.createElement('div');
+                div.className = 'output-line stderr';
+                div.textContent = line;
+                consoleOutput.appendChild(div);
+              }
+            });
+          }
+          
+          // Show return code
+          if (data.returncode !== 0) {
+            const div = document.createElement('div');
+            div.className = 'output-line error';
+            div.textContent = '❌ Process exited with code: ' + data.returncode;
+            consoleOutput.appendChild(div);
+          } else if (!data.stdout && !data.stderr) {
+            const div = document.createElement('div');
+            div.className = 'output-line output-empty';
+            div.textContent = '(No output)';
+            consoleOutput.appendChild(div);
+          }
+        }
+      })
+      .catch(error => {
+        consoleOutput.innerHTML = '<div class="output-line error">❌ Request failed: ' + error + '</div>';
+      })
+      .finally(() => {
+        executeBtn.disabled = false;
+        executeBtn.innerHTML = '▶ Execute (Ctrl+Enter)';
+      });
+    }
+    
+    // Helper function to get CSRF token
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+  });
+</script>
