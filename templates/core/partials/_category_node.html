@@ -1,21 +1,14 @@
-<li>
-  <div>
-    <a class="d-block" href="#" hx-get="{% url 'core:sidebar_partial' %}" hx-trigger="" hx-swap="none">{{ category.name }}</a>
-  </div>
+<li class="mb-3">
+  <div class="fw-semibold text-uppercase small text-secondary">{{ category.name }}</div>
   {% if category.topics.exists %}
-    <ul>
+    <ul class="list-unstyled ms-2 mt-2">
       {% for topic in category.topics.all %}
-        <li>
-          <a href="#" hx-get="{% url 'core:topic_detail' topic.pk %}" hx-target="#content-pane" hx-swap="innerHTML">{{ topic.title }}</a>
+        <li class="mb-1">
+          <a class="text-decoration-none" href="{% url 'core:chapter_detail' topic.pk %}" hx-get="{% url 'core:chapter_detail' topic.pk %}" hx-target="#content-pane" hx-swap="innerHTML">{{ topic.title }}</a>
         </li>
       {% endfor %}
     </ul>
-  {% endif %}
-  {% if category.get_children.count %}
-    <ul>
-      {% for child in category.get_children %}
-        {% include 'core/partials/_category_node.html' with category=child %}
-      {% endfor %}
-    </ul>
+  {% else %}
+    <div class="text-muted small">No chapters yet.</div>
   {% endif %}
 </li>
