@@ -1,72 +1,36 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_http_methods
-from .models import Category, Topic, Question, Choice, UserProgress
-
-
-def _sort_categories(categories):
-    def lesson_sort_key(name):
-        lowered = name.lower().strip()
-        if "py" in lowered and "note" in lowered:
-            return (0, 0, "")
-        if lowered.startswith("lesson"):
-            parts = lowered.replace("lesson", "").strip()
-            number = ""
-            suffix = ""
-            for ch in parts:
-                if ch.isdigit():
-                    number += ch
-                elif ch.isalpha():
-                    suffix += ch
-            return (1, int(number or 9999), suffix)
-        return (2, 9999, lowered)
-
-    return sorted(categories, key=lambda c: lesson_sort_key(c.name))
+from .models import Category, Topic, UserProgress
 
 
 def index(request):
     """Render the main learning page with sidebar and content pane."""
-    root_categories = _sort_categories(Category.get_root_nodes())
-    
-    # Load all topics in order for single-document view
-    all_topics = []
-    prev_category_id = None
-    for category in root_categories:
-        topics = list(category.topics.order_by("order", "id"))
-        for i, topic in enumerate(topics):
-            # Mark first topic of each category
-            topic.is_first_in_category = (topic.category_id != prev_category_id)
-            prev_category_id = topic.category_id
-            all_topics.append(topic)
+    root_categories = Category.get_root_nodes()
+    first_topic = None
+    # Try to find a topic to display by default
+    try:
+        first_topic = Topic.objects.order_by("created_at").first()
+    except Exception:
+        first_topic = None
 
     return render(
         request,
         "core/index.html",
-        {"categories": root_categories, "all_topics": all_topics},
+        {"categories": root_categories, "first_topic": first_topic},
     )
-
-
-def chapter_detail(request, pk):
-    """Render a chapter/topic view optimized for reading."""
-    topic = get_object_or_404(Topic, pk=pk)
-
-    context = {"topic": topic}
-
-    if (
-        request.headers.get("HX-Request") == "true"
-        or request.META.get("HTTP_HX_REQUEST") == "true"
-    ):
-        return render(request, "core/partials/chapter_detail.html", context)
-    return render(request, "core/chapter_detail.html", context)
 
 
 def topic_detail(request, pk):
     """Return topic detail; if HTMX request, return partial content only."""
     topic = get_object_or_404(Topic, pk=pk)
-    # include user progress if available
     user_progress = None
+
+    # Fetch user progress if authenticated
     if request.user.is_authenticated:
-        user_progress = UserProgress.objects.filter(user=request.user, topic=topic).first()
+        user_progress = UserProgress.objects.filter(
+            user=request.user, topic=topic
+        ).first()
 
     context = {"topic": topic, "user_progress": user_progress}
 
@@ -80,7 +44,7 @@ def topic_detail(request, pk):
 
 def sidebar_partial(request):
     """Return the sidebar partial (useful for HTMX swaps)."""
-    categories = _sort_categories(Category.get_root_nodes())
+    categories = Category.get_root_nodes().order_by('name')
     return render(request, "core/partials/sidebar.html", {"categories": categories})
 
 
@@ -153,8 +117,6 @@ def submit_quiz(request, pk):
     topic = get_object_or_404(Topic, pk=pk)
     questions = topic.questions.prefetch_related('choices').all()
 
-    is_htmx = request.headers.get("HX-Request") == "true" or request.META.get("HTTP_HX_REQUEST") == "true"
-
     total = questions.count()
     if total == 0:
         return JsonResponse({"error": "no questions"}, status=400)
@@ -198,17 +160,10 @@ def submit_quiz(request, pk):
             user=request.user, topic=topic, defaults={"quiz_score": score, "is_completed": score >= 70}
         )
 
-    context = {
-        "topic": topic,
-        "score": score,
-        "total": total,
-        "correct": correct,
-        "feedback": feedback,
-        "is_htmx": is_htmx,
-    }
+    context = {"topic": topic, "score": score, "total": total, "correct": correct, "feedback": feedback}
 
     # HTMX request -> return partial
-    if is_htmx:
+    if request.headers.get("HX-Request") == "true" or request.META.get("HTTP_HX_REQUEST") == "true":
         return render(request, "core/partials/quiz_result.html", context)
 
     return render(request, "core/quiz_result.html", context)

@@ -1,42 +1,76 @@
 <article class="p-4">
   <h2>{{ topic.title }}</h2>
-  <p class="text-muted">Category: {{ topic.category.name }} • {{ topic.difficulty_level }}</p>
+  <p class="text-muted">Category: {{ topic.category.name }} • <span class="badge bg-info">{{ topic.difficulty_level|upper }}</span></p>
 
   {% if request.user.is_authenticated %}
-    {% with score=user_progress.quiz_score|default_if_none:0 %}
-      <div class="mb-3">
-        <label class="form-label">Progress</label>
-        <div class="progress">
-          <div class="progress-bar" role="progressbar" style="width: {{ score }}%;" aria-valuenow="{{ score }}" aria-valuemin="0" aria-valuemax="100">
-            {{ score|floatformat:0 }}%
-          </div>
-        </div>
+    <div class="card mb-4 border-0 bg-light">
+      <div class="card-body">
+        <h6 class="card-title mb-3">Your Progress</h6>
         {% if user_progress %}
-          <small class="text-muted">Last attempted: {{ user_progress.last_attempted }}</small>
+          <div class="progress mb-2" style="height: 30px;">
+            <div 
+              class="progress-bar {% if user_progress.quiz_score >= 70 %}bg-success{% elif user_progress.quiz_score >= 50 %}bg-info{% else %}bg-warning{% endif %}" 
+              role="progressbar" 
+              style="width: {{ user_progress.quiz_score|default:0 }}%;" 
+              aria-valuenow="{{ user_progress.quiz_score|default:0|floatformat:0 }}" 
+              aria-valuemin="0" 
+              aria-valuemax="100">
+              {{ user_progress.quiz_score|floatformat:1 }}%
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">Score: {{ user_progress.quiz_score|floatformat:1 }}%</small>
+            {% if user_progress.is_completed %}
+              <span class="badge bg-success">✓ Completed</span>
+            {% endif %}
+            <small class="text-muted">Last: {{ user_progress.last_attempted|date:"M d, H:i" }}</small>
+          </div>
         {% else %}
-          <small class="text-muted">No quiz attempts yet.</small>
+          <p class="text-muted mb-0">No quiz attempts yet. Take the quiz to start tracking progress.</p>
         {% endif %}
       </div>
-    {% endwith %}
+    </div>
   {% else %}
-    <div class="alert alert-light border">Log in to track progress and save quiz scores.</div>
+    <div class="alert alert-info border-0 mb-4">
+      <strong>💡 Tip:</strong> <a href="{% url 'admin:login' %}">Log in</a> to track your progress and save quiz scores.
+    </div>
   {% endif %}
 
   <div class="mt-3 topic-content">{{ topic.content|safe }}</div>
 
   {% if topic.notes.exists %}
     <hr />
-    <h5>Notes</h5>
-    <ul>
+    <h5>📝 Notes</h5>
+    <div class="row">
       {% for n in topic.notes.all %}
-        <li><strong>{{ n.title }}</strong>: {{ n.content|linebreaks }}</li>
+        <div class="col-md-6 mb-2">
+          <div class="card">
+            <div class="card-body p-3">
+              <h6 class="card-title mb-2">
+                {% if n.note_type == 'code' %}
+                  💻
+                {% elif n.note_type == 'warning' %}
+                  ⚠️
+                {% elif n.note_type == 'tip' %}
+                  💡
+                {% elif n.note_type == 'example' %}
+                  📌
+                {% else %}
+                  📝
+                {% endif %}
+                {{ n.title }}
+              </h6>
+              <p class="card-text small mb-0">{{ n.content|truncatewords:20|linebreaks }}</p>
+            </div>
+          </div>
+        </div>
       {% endfor %}
-    </ul>
+    </div>
   {% endif %}
 
-  <div class="mt-4" id="quiz-pane">
-    <button class="btn btn-outline-primary" hx-get="{% url 'core:topic_quiz' topic.id %}" hx-target="#quiz-pane" hx-swap="innerHTML">
-      Take Quiz
+  <div class="mt-4 mb-4" id="quiz-pane">
+    <button class="btn btn-outline-primary btn-lg" hx-get="{% url 'core:topic_quiz' topic.id %}" hx-target="#quiz-pane" hx-swap="innerHTML">
+      📝 Take Quiz
     </button>
   </div>
 </article>
