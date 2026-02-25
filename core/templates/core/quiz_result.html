@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="container mt-4">
+    <h2>Quiz Results: {{ topic.title }}</h2>
+    {% include 'core/partials/quiz_result.html' %}
+  </div>
+{% endblock %}

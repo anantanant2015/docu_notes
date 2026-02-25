@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_http_methods
-from .models import Category, Topic, Question, Choice, UserProgress
+from .models import Category, Topic, UserProgress
 
 
 def index(request):
@@ -24,7 +24,15 @@ def index(request):
 def topic_detail(request, pk):
     """Return topic detail; if HTMX request, return partial content only."""
     topic = get_object_or_404(Topic, pk=pk)
-    context = {"topic": topic}
+    user_progress = None
+
+    # Fetch user progress if authenticated
+    if request.user.is_authenticated:
+        user_progress = UserProgress.objects.filter(
+            user=request.user, topic=topic
+        ).first()
+
+    context = {"topic": topic, "user_progress": user_progress}
 
     if (
         request.headers.get("HX-Request") == "true"

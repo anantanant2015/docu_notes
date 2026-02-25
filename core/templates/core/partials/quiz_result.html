@@ -1,14 +1,68 @@
 <div class="quiz-result">
-  <h4>Results: {{ topic.title }}</h4>
-  <p>Score: {{ score|floatformat:2 }}% ({{ correct }}/{{ total }})</p>
-
-  <ul>
-    {% for f in feedback %}
-      <li>Question {{ f.question_id }}: {% if f.correct %}<strong class="text-success">Correct</strong>{% else %}<strong class="text-danger">Incorrect</strong>{% endif %}</li>
-    {% endfor %}
-  </ul>
-
-  <div>
-    <a hx-get="{% url 'core:topic_detail' topic.id %}" class="btn btn-secondary">Back to Topic</a>
+  <!-- Score Display Card -->
+  <div class="card mb-4 border-primary">
+    <div class="card-body text-center">
+      <h5 class="card-title">Quiz Score</h5>
+      <div class="score-display">
+        <div class="score-circle">
+          <span class="score-value">{{ score|floatformat:1 }}%</span>
+        </div>
+        <p class="score-text mt-2">{{ correct }} correct out of {{ total }} questions</p>
+        {% if score >= 70 %}
+          <span class="badge bg-success">✓ Topic Completed</span>
+        {% else %}
+          <span class="badge bg-warning">⚠ Try Again</span>
+        {% endif %}
+      </div>
+    </div>
   </div>
+
+  <!-- Progress Bar -->
+  <div class="mb-4">
+    <div class="progress" style="height: 25px;">
+      <div 
+        class="progress-bar {% if score >= 70 %}bg-success{% elif score >= 50 %}bg-info{% else %}bg-danger{% endif %}" 
+        role="progressbar" 
+        style="width: {{ score }}%;" 
+        aria-valuenow="{{ score|floatformat:0 }}" 
+        aria-valuemin="0" 
+        aria-valuemax="100">
+        {{ score|floatformat:0 }}%
+      </div>
+    </div>
+  </div>
+
+  <!-- Question Feedback -->
+  <div class="card">
+    <div class="card-header bg-light">
+      <h5 class="mb-0">Question Review</h5>
+    </div>
+    <div class="card-body">
+      {% for f in feedback %}
+        <div class="mb-3 p-3 border rounded {% if f.correct %}border-success{% else %}border-danger{% endif %}">
+          <div class="d-flex justify-content-between">
+            <strong>Question {{ forloop.counter }}</strong>
+            {% if f.correct %}
+              <span class="badge bg-success">✓ Correct</span>
+            {% else %}
+              <span class="badge bg-danger">✗ Incorrect</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="mt-4">
+    <a hx-get="{% url 'core:topic_detail' topic.id %}" hx-target="#content-pane" class="btn btn-secondary">← Back to Topic</a>
+    <a hx-get="{% url 'core:topic_quiz' topic.id %}" hx-target="#content-pane" class="btn btn-primary">↻ Retake Quiz</a>
+  </div>
+
+  <style>
+    .score-display { display: flex; flex-direction: column; align-items: center; }
+    .score-circle { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .score-value { font-size: 2.5rem; font-weight: bold; }
+    .score-text { font-size: 0.95rem; }
+  </style>
 </div>
