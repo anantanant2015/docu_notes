@@ -13,7 +13,7 @@ venv/
 .venv/
 
 # Temporary files
-temp/docs/
+temp/*
 
 # OS-specific
 .DS_Store
