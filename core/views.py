@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404
-from django.http import HttpResponse
-from .models import Category, Topic
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.http import require_http_methods
+from .models import Category, Topic, Question, Choice, UserProgress
 
 
 def index(request):
@@ -89,3 +90,72 @@ def execute_code(request):
         return HttpResponse(json.dumps({'error': 'timeout'}), content_type='application/json', status=504)
     except Exception:
         return HttpResponse(json.dumps({'error': 'execution error'}), content_type='application/json', status=500)
+
+
+def quiz_view(request, pk):
+    """Render the quiz for a given topic (partial for HTMX or full page)."""
+    topic = get_object_or_404(Topic, pk=pk)
+    questions = topic.questions.prefetch_related('choices').all()
+    context = {"topic": topic, "questions": questions}
+
+    if request.headers.get("HX-Request") == "true" or request.META.get("HTTP_HX_REQUEST") == "true":
+        return render(request, "core/partials/quiz.html", context)
+    return render(request, "core/quiz.html", context)
+
+
+@require_http_methods(["POST"])
+def submit_quiz(request, pk):
+    """Evaluate submitted answers, update UserProgress, and return result partial."""
+    topic = get_object_or_404(Topic, pk=pk)
+    questions = topic.questions.prefetch_related('choices').all()
+
+    total = questions.count()
+    if total == 0:
+        return JsonResponse({"error": "no questions"}, status=400)
+
+    correct = 0
+    feedback = []
+
+    for q in questions:
+        qkey = f"q_{q.id}"
+        if q.question_type in ("single", "multiple"):
+            # choices submitted as choice ids
+            submitted = request.POST.getlist(qkey)
+            submitted_ids = set(map(int, submitted)) if submitted else set()
+            correct_ids = set(q.choices.filter(is_correct=True).values_list('id', flat=True))
+
+            if q.question_type == "single":
+                # treat correct if the single selected id is in correct_ids
+                is_correct = len(submitted_ids & correct_ids) == 1 and len(submitted_ids) == 1
+            else:
+                # multiple: require exact match
+                is_correct = submitted_ids == correct_ids
+
+            if is_correct:
+                correct += 1
+
+            feedback.append({"question_id": q.id, "correct": is_correct, "expected": list(correct_ids)})
+
+        elif q.question_type == "text":
+            submitted_text = request.POST.get(f"text_{q.id}", "").strip().lower()
+            correct_texts = [c.choice_text.strip().lower() for c in q.choices.filter(is_correct=True)]
+            is_correct = any(submitted_text == ct for ct in correct_texts if ct)
+            if is_correct:
+                correct += 1
+            feedback.append({"question_id": q.id, "correct": is_correct, "expected": correct_texts})
+
+    score = (correct / total) * 100.0
+
+    # Update user progress if authenticated
+    if request.user.is_authenticated:
+        up, _ = UserProgress.objects.update_or_create(
+            user=request.user, topic=topic, defaults={"quiz_score": score, "is_completed": score >= 70}
+        )
+
+    context = {"topic": topic, "score": score, "total": total, "correct": correct, "feedback": feedback}
+
+    # HTMX request -> return partial
+    if request.headers.get("HX-Request") == "true" or request.META.get("HTTP_HX_REQUEST") == "true":
+        return render(request, "core/partials/quiz_result.html", context)
+
+    return render(request, "core/quiz_result.html", context)

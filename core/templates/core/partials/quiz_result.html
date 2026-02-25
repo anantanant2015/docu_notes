@@ -1,0 +1,14 @@
+<div class="quiz-result">
+  <h4>Results: {{ topic.title }}</h4>
+  <p>Score: {{ score|floatformat:2 }}% ({{ correct }}/{{ total }})</p>
+
+  <ul>
+    {% for f in feedback %}
+      <li>Question {{ f.question_id }}: {% if f.correct %}<strong class="text-success">Correct</strong>{% else %}<strong class="text-danger">Incorrect</strong>{% endif %}</li>
+    {% endfor %}
+  </ul>
+
+  <div>
+    <a hx-get="{% url 'core:topic_detail' topic.id %}" class="btn btn-secondary">Back to Topic</a>
+  </div>
+</div>

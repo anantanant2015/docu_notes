@@ -1,0 +1,35 @@
+<div class="quiz">
+  <h4>Quiz: {{ topic.title }}</h4>
+  <form hx-post="{% url 'core:submit_quiz' topic.id %}" hx-swap="outerHTML" method="post">
+    {% csrf_token %}
+    {% for q in questions %}
+      <div class="question" id="question-{{ q.id }}">
+        <p><strong>{{ forloop.counter }}. </strong>{{ q.question_text }}</p>
+        {% if q.question_type == 'single' %}
+          {% for c in q.choices.all %}
+            <div>
+              <label>
+                <input type="radio" name="q_{{ q.id }}" value="{{ c.id }}"> {{ c.choice_text }}
+              </label>
+            </div>
+          {% endfor %}
+        {% elif q.question_type == 'multiple' %}
+          {% for c in q.choices.all %}
+            <div>
+              <label>
+                <input type="checkbox" name="q_{{ q.id }}" value="{{ c.id }}"> {{ c.choice_text }}
+              </label>
+            </div>
+          {% endfor %}
+        {% elif q.question_type == 'text' %}
+          <div>
+            <input type="text" name="text_{{ q.id }}" class="form-control" placeholder="Your answer">
+          </div>
+        {% endif %}
+      </div>
+      <hr />
+    {% endfor %}
+
+    <button class="btn btn-primary">Submit Quiz</button>
+  </form>
+</div>
