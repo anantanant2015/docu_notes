@@ -2,6 +2,12 @@
   <h4>Results: {{ topic.title }}</h4>
   <p>Score: {{ score|floatformat:2 }}% ({{ correct }}/{{ total }})</p>
 
+  <div class="progress mb-3">
+    <div class="progress-bar bg-success" role="progressbar" style="width: {{ score|floatformat:0 }}%;" aria-valuenow="{{ score|floatformat:0 }}" aria-valuemin="0" aria-valuemax="100">
+      {{ score|floatformat:0 }}%
+    </div>
+  </div>
+
   <ul>
     {% for f in feedback %}
       <li>Question {{ f.question_id }}: {% if f.correct %}<strong class="text-success">Correct</strong>{% else %}<strong class="text-danger">Incorrect</strong>{% endif %}</li>
@@ -9,6 +15,10 @@
   </ul>
 
   <div>
-    <a hx-get="{% url 'core:topic_detail' topic.id %}" class="btn btn-secondary">Back to Topic</a>
+    {% if is_htmx %}
+      <a href="{% url 'core:topic_detail' topic.id %}" hx-get="{% url 'core:topic_detail' topic.id %}" hx-target="#content-pane" hx-swap="innerHTML" class="btn btn-secondary">Back to Topic</a>
+    {% else %}
+      <a href="{% url 'core:topic_detail' topic.id %}" class="btn btn-secondary">Back to Topic</a>
+    {% endif %}
   </div>
 </div>
