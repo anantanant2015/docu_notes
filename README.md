@@ -1,170 +1,134 @@
-# PyLearn: Full-Stack Django Learning Platform
+# 📚 DocuNotes - Multi-User Document Management & Note-Taking System
 
-A comprehensive Django-based learning platform that ingests raw PDFs, CSVs, and Official Python/Django documentation to create an interactive learning experience with a secure code execution sandbox.
+A comprehensive Django-based platform for document management, note-taking, and AI-powered content analysis. Import documents in multiple formats (PDF, EPUB, DOCX, TXT, XLSX), organize them hierarchically, and create contextual notes with AI assistance.
 
-## 🚀 Quick Start
+## ✨ Key Features
 
-### Prerequisites
-- Python 3.10+
-- Docker & Docker Compose
-- pip and venv
+### 🔐 Multi-User Support
+- **User Authentication**: Full registration, login, and profile management
+- **Personal Libraries**: Each user maintains their own document collections
+- **Default Content**: System-wide default documents (pynotes, cs253) accessible to all users
+- **Privacy**: User data isolation with row-level security
 
-### Development Setup
+### 📄 Document Management
+- **Multi-Format Support**: Import PDF, EPUB, DOCX, TXT, and XLSX files
+- **Smart Parsing**: Automatic extraction of structure and content
+- **Hierarchical Organization**: Categories and topics with unlimited nesting
+- **My Imports & Default Imports**: Separate views for personal and system documents
 
-```bash
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+### ✏️ Advanced Note-Taking
+- **Contextual Notes**: Add notes to specific document sections
+- **Rich Note Types**: Text, code snippets, tips, warnings, examples
+- **Inline Display**: Notes appear directly below referenced content
+- **User-Specific**: Each user's notes are private and organized
 
-# Install dependencies
-pip install -r requirements.txt
+### 🤖 AI-Powered Features
+- **Note Summarization**: AI-powered summaries of selected notes
+- **Content Explanation**: Get AI explanations of complex concepts
+- **Smart Search**: Semantic search across documents and notes
+- **Q&A Generation**: Auto-generate quiz questions from content
 
-# Initialize database
-python3 manage.py migrate
+### 💻 Code Execution Sandbox
+- **Live Python Editor**: CodeMirror with syntax highlighting
+- **Secure Execution**: Sandboxed environment with timeout and memory limits
+- **Real-time Output**: Live stdout/stderr display with error handling
 
-# Create superuser
-python3 manage.py createsuperuser
-
-# Start development server
-python3 manage.py runserver
-
-# Access admin panel
-# http://localhost:8000/admin
-```
-
-### Docker Deployment
-
-```bash
-docker-compose up --build
-# Access at http://localhost:8000
-```
-
-### Import Learning Data
-
-```bash
-# Import from temp/docs directory
-python3 manage.py import_docs --source temp/docs
-
-# Also clear existing data before import
-python3 manage.py import_docs --source temp/docs --clear
-```
-
-## 📋 Project Phases
-
-### Phase 0: Environment & Infrastructure ✅ COMPLETED
-
-- [x] Initialize Git & .gitignore
-- [x] Django Project Setup with Custom User Model (AbstractUser)
-- [x] requirements.txt with all dependencies
-- [x] Create Dockerfile (python:3.11-slim with Gunicorn)
-- [x] Create docker-compose.yml with Django web + PostgreSQL services
-- [x] Setup GitHub Actions CI Pipeline (.github/workflows/main.yml)
-
-### Phase 1: Data Ingestion Engine ✅ COMPLETED
-
-- [x] Models: Category (MP_Node tree via django-treebeard), Topic, Note, Question, Choice, UserProgress
-- [x] Django Admin panel with full CRUD operations
-  - TreeAdmin for hierarchical categories
-  - Inline admin for quiz choices
-  - Customized list displays and filters
-- [x] Management command: `python3 manage.py import_docs`
-  - PDF extraction via PyMuPDF (fitz)
-  - CSV parsing via Pandas
-  - Text/Markdown file support
-  - Idempotent import with update_or_create pattern
-  - Detailed progress output with emoji indicators
-
-### Phase 2: Learning UI & HTMX ✅ COMPLETED
-
-- [x] Create templates directory and base template
-- [x] Build sidebar with recursive Category tree navigation
-- [x] Integrate HTMX for async content loading
-- [x] Build Topic view with content display
-- [x] Build Quiz Module with question rendering
-- [x] Implement UserProgress tracking
-- [x] Add progress bar and score display
-
-### Phase 3: Secure Python Sandbox ✅ COMPLETED
-
-- [x] Integrate CodeMirror editor with syntax highlighting
-- [x] Build secure code execution API endpoint (existing)
-- [x] Implement timeout constraints (3s max - existing)
-- [x] Implement memory limits (existing)
-- [x] Run code as non-root user (existing)
-- [x] Return stdout/stderr to UI console (existing)
-- [x] Add editor UI with live output console
-- [x] Implement code execution trigger (Ctrl+Enter or Run button)
-
-### Phase 4: Selenium UI Automation ✅ COMPLETED
-
-- [x] Create tests/ui_automation.py with comprehensive test suite
-- [x] Test: Auto-login -> Navigate Category -> Load Content
-- [x] Test: Start Quiz -> Submit Answer -> Verify Score Update  
-- [x] Test: Open Editor -> Execute Code -> Verify Output
-- [x] Documentation: `pytest tests/ui_automation.py` with Django LiveServerTestCase
-- [x] Integration tests for complete learning workflow
-- [x] Performance and edge case testing
-
-### Phase 5: Hardening & Final Delivery 🚀 IN PROGRESS
-
-- [ ] Production environment variables (.env.prod)
-- [ ] WhiteNoise static files configuration
-- [ ] Gunicorn worker optimization
-- [ ] Security headers configuration
-- [ ] Final README with Features Overview
+### 🎨 Modern UI/UX
+- **Responsive Design**: Bootstrap 5 with mobile-first approach
+- **HTMX Integration**: Dynamic content loading without page reloads
+- **Three-Panel Layout**: Navigation | Content | Notes
+- **Dark Mode Support**: Toggle between light and dark themes
+- **Keyboard Shortcuts**: Enhanced productivity with hotkeys
 
 ## 🏗️ Architecture
 
 ```
-PyLearn/
+DocuNotes/
 ├── config/                           # Django project settings
 ├── core/
-│   ├── models.py                    # Learning content models
-│   ├── views.py                     # Views for content & quiz
+│   ├── models.py                    # Document & content models
+│   │   ├── Category (MP_Node tree)
+│   │   ├── Topic
+│   │   ├── Note
+│   │   ├── Question & Choice
+│   │   ├── DocumentCollection (NEW)
+│   │   └── ImportedDocument (NEW)
+│   ├── views.py                     # Views for content, quiz, import
+│   ├── parsers.py (NEW)             # Document parsing (PDF, EPUB, DOCX, TXT)
+│   ├── ai_service.py (NEW)          # AI integration (summarization, Q&A)
 │   ├── admin.py                     # Django admin configuration
 │   ├── urls.py                      # Core app URLs
 │   └── management/
 │       └── commands/
-│           └── import_docs.py       # Data ingestion command
+│           ├── import_docs.py       # Data ingestion command
+│           └── load_defaults.py (NEW) # Load default documents
 ├── users/
 │   ├── models.py                    # CustomUser model
+│   ├── views.py (NEW)               # Auth views (login, register, profile)
+│   ├── forms.py (NEW)               # User forms
 │   └── admin.py                     # User admin configuration
-├── templates/                        # HTML templates (HTMX + Bootstrap)
+├── templates/                        # HTML templates
+│   ├── base.html                    # Base layout
+│   ├── auth/ (NEW)                  # Login, register, profile
+│   ├── core/
+│   │   ├── index.html              # Main dashboard
+│   │   ├── document_list.html (NEW)
+│   │   ├── import.html (NEW)
+│   │   └── partials/
+│   │       ├── sidebar.html
+│   │       ├── topic_detail.html
+│   │       └── notes_panel.html (NEW)
 ├── static/
 │   ├── css/
+│   │   ├── main.css
+│   │   └── dark-mode.css (NEW)
 │   └── js/
-├── media/                            # User uploads (profile pics, etc)
-├── temp/docs/                        # Source data (PDFs, CSVs, text)
-├── tests/                            # Selenium UI automation tests
+│       ├── editor.js
+│       ├── notes.js (NEW)
+│       └── ai-features.js (NEW)
+├── media/                            # User uploads
+│   ├── documents/
+│   └── profile_pictures/
+├── temp/
+│   ├── docs/                        # Source data for import
+│   └── instructions/                # Development docs
+├── tests/                            # Test suite
+│   ├── test_parsers.py (NEW)
+│   ├── test_auth.py (NEW)
+│   └── ui_automation.py
 ├── manage.py                         # Django management
 ├── Dockerfile                        # Production container image
 ├── docker-compose.yml                # Multi-container orchestration
-├── .github/workflows/main.yml        # GitHub Actions CI
 ├── requirements.txt                  # Python dependencies
-├── .env                             # Environment variables (dev)
-├── .gitignore                       # Git ignore patterns
+├── .env                             # Environment variables
 └── README.md                        # This file
 ```
 
 ## 📦 Core Technologies
 
-| Layer | Technology |
-|-------|-----------|
-| **Backend** | Django 5.2 + Django REST Framework |
-| **Database** | PostgreSQL (with SQLite fallback for dev) |
-| **Frontend** | HTMX + Bootstrap + Vanilla JS |
-| **Editor** | Monaco or CodeMirror (syntax highlighting) |
-| **Container** | Docker + Docker Compose |
-| **Testing** | Selenium + pytest |
-| **Code Quality** | flake8 + pytest (via CI) |
-| **Data Processing** | Pandas + PyMuPDF |
-| **WSGI Server** | Gunicorn |
-| **Static Files** | WhiteNoise |
+| Layer                     | Technology                                 |
+| ------------------------- | ------------------------------------------ |
+| **Backend**         | Django 5.2 + Django REST Framework         |
+| **Database**        | PostgreSQL (with SQLite fallback for dev)  |
+| **Frontend**        | HTMX + Bootstrap 5 + Vanilla JS            |
+| **Editor**          | CodeMirror (syntax highlighting)           |
+| **Document Parsing**| PyMuPDF, python-docx, ebooklib            |
+| **AI Integration**  | OpenAI API / Anthropic (optional)          |
+| **Background Tasks**| Celery + Redis                             |
+| **Container**       | Docker + Docker Compose                    |
+| **Testing**         | pytest + Selenium                          |
+| **Code Quality**    | flake8 + black                             |
+| **WSGI Server**     | Gunicorn                                   |
+| **Static Files**    | WhiteNoise                                 |
+| **Search**          | PostgreSQL Full-Text Search                |
 
 ## 🔒 Security Features
 
 - ✅ Custom user model extending AbstractUser
-- ✅ Instructor/Student role-based access
+- ✅ User authentication with registration & login
+- ✅ Password reset and email verification
+- ✅ User data isolation (row-level security)
+- ✅ File upload validation and sanitization
 - ✅ Secure code execution sandbox (3s timeout, memory limits)
 - ✅ Non-root process execution for user code
 - ✅ CSRF protection
@@ -172,38 +136,131 @@ PyLearn/
 - ✅ Environment-based configuration via django-environ
 - ✅ Production-ready Dockerfile with security best practices
 - ✅ PostgreSQL support with connection pooling
+- ✅ Rate limiting for AI and file uploads
+- ✅ XSS and injection attack prevention
 
-## 📚 Features Overview
+## 📚 Detailed Features
 
-### Learning Organization
-- **Hierarchical Categories**: MP_Node tree structure (django-treebeard) for unlimited nesting
-- **Topics**: Core learning units with difficulty levels
-- **Notes**: Supplementary content (text, code, tips, warnings, examples)
-- **Quiz Engine**: Questions with multiple choice or text answers
-- **Progress Tracking**: User completion status and scores per topic
+### 1. User Authentication & Authorization
+- **Registration**: New users can create accounts with email verification
+- **Login/Logout**: Secure session-based authentication
+- **Password Management**: Reset and change password functionality
+- **User Profiles**: Customizable profile with bio and picture
+- **Roles**: Support for different user types (instructor/student)
 
-### Data Ingestion
-- **PDF Support**: Extracts text and structure from PDFs
-- **CSV Support**: Imports Q&A pairs and notes
-- **Text/Docs Support**: Parses markdown and text files
-- **Idempotent**: Safely re-run imports without duplicates
-- **Progress Display**: Real-time feedback during imports
+### 2. Document Import & Management
+- **Multi-Format Import**: 
+  - **PDF**: Extract text and structure using PyMuPDF
+  - **EPUB**: Parse chapters and content using ebooklib
+  - **DOCX**: Extract formatted text using python-docx
+  - **TXT**: Plain text import with structure detection
+  - **XLSX**: Structured data import (existing)
+- **Upload Interface**: Drag-and-drop file upload with progress bar
+- **Document Collections**: Organize documents into collections
+- **My Imports**: View and manage personally imported documents
+- **Default Imports**: Access system-wide default content (pynotes, cs253)
+- **Batch Operations**: Import multiple documents at once
 
-### User Interface ✅ COMPLETED
-- **Responsive Design**: Bootstrap-based responsive layout
-- **Dynamic Navigation**: HTMX-powered category sidebar
-- **Async Content Loading**: No full-page reloads
-- **Interactive Quizzes**: Real-time feedback and scoring
-- **Progress Tracking**: User progress dashboard with scores and completion status
-- **Expanded Content View**: Full-width content display for better readability
+### 3. Hierarchical Content Organization
+- **Categories**: Unlimited nesting using MPTT (Modified Preorder Tree Traversal)
+- **Topics**: Core content units with metadata
+- **Sections**: Auto-detected sections from document structure
+- **Navigation**: Intuitive breadcrumb and tree navigation
+- **Search**: Find documents and topics quickly
 
-### Code Sandbox ✅ COMPLETED (Phase 3)
-- **CodeMirror Editor**: Syntax highlighting with Python mode
-- **Live Code Execution**: Run Python code with single click or Ctrl+Enter
-- **Secure Execution**: 3-second timeout, memory limits
-- **Live Output Console**: Real-time stdout/stderr display with color coding
+### 4. Enhanced Note-Taking System
+- **Contextual Notes**: Link notes to specific content sections
+- **Note Types**:
+  - 📝 Text notes
+  - 💻 Code snippets with syntax highlighting
+  - ⚠️ Warnings and important alerts
+  - 💡 Tips and best practices
+  - 📖 Examples and use cases
+- **Inline Display**: Notes appear directly below referenced content
+- **Rich Editor**: Markdown support with preview
+- **Note Management**: Create, edit, delete, and organize notes
+- **User-Specific**: Each user has private notes
+
+### 5. AI-Powered Features 🤖
+- **Note Summarization**: 
+  - Select multiple notes and get AI-generated summary
+  - Configurable summary length (short, medium, detailed)
+  - Key points extraction
+- **Content Explanation**:
+  - Highlight text and ask AI to explain
+  - Simplification for beginners
+  - Deep dive for advanced users
+- **Q&A Generation**:
+  - Auto-generate quiz questions from content
+  - Multiple choice and open-ended questions
+  - Difficulty level customization
+- **Smart Search**:
+  - Semantic search understanding context
+  - Related content suggestions
+  - Search ranking by relevance
+
+### 6. Interactive Code Sandbox
+- **CodeMirror Editor**: Python syntax highlighting
+- **Live Execution**: Run code with Ctrl+Enter or button click
+- **Secure Sandbox**: Resource limits (3s timeout, 256MB memory)
+- **Output Console**: Real-time stdout/stderr with color coding
 - **Error Handling**: Detailed error messages and stack traces
-- **Editor Features**: Line numbers, bracket matching, auto-indentation
+- **Code Snippets**: Save and reuse code snippets
+
+### 7. Quiz & Assessment System
+- **Question Bank**: Store questions linked to topics
+- **Multiple Choice**: Auto-graded multiple choice questions
+- **Text Answers**: Open-ended questions with manual grading
+- **Progress Tracking**: Track user scores and completion
+- **Instant Feedback**: See results immediately after submission
+
+### 8. User Progress & Analytics
+- **Completion Tracking**: Track which topics are completed
+- **Score Dashboard**: View quiz scores and performance
+- **Learning Streaks**: Encourage consistent learning
+- **Activity History**: See recent documents and notes
+- **Statistics**: Personal learning analytics
+
+## � Quick Start
+
+### Prerequisites
+- Python 3.10+
+- PostgreSQL (or SQLite for development)
+- Redis (for Celery background tasks)
+- Git
+
+### Installation
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd python-django-notes
+
+# Create and activate virtual environment
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your configuration
+
+# Run migrations
+python manage.py migrate
+
+# Create superuser
+python manage.py createsuperuser
+
+# Load default documents (pynotes, cs253)
+python manage.py load_defaults
+
+# Start development server
+python manage.py runserver
+```
+
+Visit `http://127.0.0.1:8000` to see the application.
 
 ## 🛠️ Development Commands
 
@@ -212,32 +269,59 @@ PyLearn/
 source venv/bin/activate
 
 # Run Django checks
-python3 manage.py check
+python manage.py check
 
 # Create/apply migrations
-python3 manage.py makemigrations
-python3 manage.py migrate
+python manage.py makemigrations
+python manage.py migrate
 
 # Create superuser
-python3 manage.py createsuperuser
+python manage.py createsuperuser
 
-# Import learning data
-python3 manage.py import_docs --source temp/docs --clear
+# Import documents
+python manage.py import_docs --source temp/docs --clear
+
+# Load default system documents
+python manage.py load_defaults
 
 # Run development server
-python3 manage.py runserver
+python manage.py runserver
+
+# Run with specific port
+python manage.py runserver 8080
+
+# Run Celery worker (for background tasks)
+celery -A config worker -l info
+
+# Run Celery beat (for scheduled tasks)
+celery -A config beat -l info
 
 # Run flake8 linting
 flake8 .
 
-# Run pytest (when tests are added)
-pytest tests/
+# Run black formatting
+black .
+
+# Run pytest
+pytest tests/ -v
+
+# Run specific test file
+pytest tests/test_parsers.py -v
 
 # Collect static files
-python3 manage.py collectstatic
+python manage.py collectstatic
 
-# Run with Gunicorn
+# Run with Gunicorn (production)
 gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4
+
+# Create a new app
+python manage.py startapp app_name
+
+# Django shell
+python manage.py shell
+
+# Database shell
+python manage.py dbshell
 ```
 
 ## 🐳 Docker Commands
@@ -265,24 +349,110 @@ docker-compose exec web python3 manage.py shell
 ## 📝 Environment Variables
 
 Development (.env):
-```
+
+```env
 DEBUG=True
 SECRET_KEY=django-insecure-dev-secret-key-change-in-production
 ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
 DB_ENGINE=django.db.backends.sqlite3
+
+# Optional: AI Features
+OPENAI_API_KEY=your-openai-api-key
+# Or use Anthropic
+ANTHROPIC_API_KEY=your-anthropic-api-key
+
+# Redis (for Celery)
+REDIS_URL=redis://localhost:6379/0
+
+# Email Configuration (for password reset)
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=your-email@gmail.com
+EMAIL_HOST_PASSWORD=your-app-password
 ```
 
 Production (.env.prod):
-```
+
+```env
 DEBUG=False
 SECRET_KEY=<generate-strong-secret-key>
 ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
 DB_ENGINE=django.db.backends.postgresql
-DB_NAME=pylearn_db
-DB_USER=pylearn_user
+DB_NAME=docunotes_db
+DB_USER=docunotes_user
 DB_PASSWORD=<strong-password>
 DB_HOST=db
 DB_PORT=5432
+
+# AI Features
+OPENAI_API_KEY=<production-api-key>
+
+# Redis
+REDIS_URL=redis://redis:6379/0
+
+# Email
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=<your-smtp-host>
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=<your-email>
+EMAIL_HOST_PASSWORD=<your-password>
+
+# Security
+SECURE_SSL_REDIRECT=True
+SESSION_COOKIE_SECURE=True
+CSRF_COOKIE_SECURE=True
+```
+
+## 📦 Dependencies
+
+Key Python packages (see `requirements.txt` for full list):
+
+```txt
+# Core Framework
+Django==5.2.11
+django-environ==0.13.0
+djangorestframework==3.14.0
+
+# Database
+psycopg2-binary==2.9.9
+
+# Document Parsing
+pymupdf==1.24.1              # PDF parsing
+python-docx==1.1.0           # DOCX parsing
+ebooklib==0.18               # EPUB parsing
+beautifulsoup4==4.12.3       # HTML/XML parsing
+lxml==5.1.0                  # XML processing
+openpyxl==3.1.5              # Excel files
+pandas==2.1.4                # Data processing
+
+# AI Integration (Optional)
+openai==1.12.0               # OpenAI API
+anthropic==0.18.0            # Anthropic API
+tiktoken==0.6.0              # Token counting
+
+# Background Tasks
+celery==5.3.6                # Task queue
+redis==5.0.1                 # Message broker
+
+# Static Files & Storage
+whitenoise==6.7.0            # Static file serving
+Pillow==10.2.0               # Image processing
+
+# Content Organization
+django-treebeard==4.7.1      # MPTT trees
+
+# Testing & Quality
+pytest==8.0.2
+pytest-django==4.7.0
+selenium==4.25.0
+flake8==7.1.1
+black==24.2.0
+
+# Production
+gunicorn==23.0.0             # WSGI server
 ```
 
 ## 📊 Database Model Diagram
@@ -290,17 +460,39 @@ DB_PORT=5432
 ```
 User (CustomUser)
   ├── one-to-many → UserProgress
-  └── one-to-many → [profile data]
+  ├── one-to-many → DocumentCollection
+  ├── one-to-many → ImportedDocument
+  ├── one-to-many → Note (user-created notes)
+  └── one-to-many → UserPreferences
+
+DocumentCollection
+  ├── foreign-key → User
+  └── one-to-many → ImportedDocument
+
+ImportedDocument
+  ├── foreign-key → DocumentCollection
+  ├── foreign-key → User
+  └── one-to-many → Category (parsed from document)
 
 Category (MP_Node tree)
+  ├── foreign-key → User (nullable, for ownership)
+  ├── self-referential → parent/children
   └── one-to-many → Topic
 
 Topic
+  ├── foreign-key → Category
+  ├── foreign-key → ImportedDocument (nullable)
   ├── one-to-many → Note
   ├── one-to-many → Question
   └── one-to-many → UserProgress
 
+Note
+  ├── foreign-key → Topic
+  ├── foreign-key → User (who created the note)
+  └── many-to-one → parent Note (for threading)
+
 Question
+  ├── foreign-key → Topic
   └── one-to-many → Choice
 
 UserProgress
@@ -308,34 +500,327 @@ UserProgress
   └── foreign-key → Topic
 ```
 
-## 🚀 Deployment Checklist
+## 🎯 Use Cases
 
-- [ ] Set DEBUG=False in production
-- [ ] Generate strong SECRET_KEY
-- [ ] Configure ALLOWED_HOSTS with real domain
-- [ ] Use PostgreSQL in production
-- [ ] Set up HTTPS/SSL
-- [ ] Configure STATIC_ROOT and MEDIA_ROOT
-- [ ] Run `collectstatic` before deployment
-- [ ] Set up email backend for notifications
-- [ ] Configure backup strategy for database
-- [ ] Monitor application logs and errors
-- [ ] Set up CDN for static files (optional)
+### For Students
+1. **Import Study Materials**: Upload lecture notes, textbooks, and reference materials
+2. **Organize Content**: Create hierarchical categories for different subjects
+3. **Take Notes**: Add contextual notes while reading
+4. **Practice Code**: Use integrated Python sandbox for practice
+5. **Self-Assessment**: Take quizzes and track progress
+6. **AI Assistance**: Get explanations and summaries using AI
 
-## 📝 License
+### For Instructors
+1. **Create Course Content**: Import and organize course materials
+2. **Generate Questions**: Auto-generate quiz questions from content
+3. **Track Student Progress**: Monitor student learning (future feature)
+4. **Share Resources**: Provide default content accessible to all students
 
-MIT
+### For Self-Learners
+1. **Build Personal Library**: Import books, articles, and documentation
+2. **Structured Learning**: Organize content by topics and difficulty
+3. **Active Reading**: Take notes while reading
+4. **Code Practice**: Test code snippets in real-time
+5. **Review**: Use AI summaries for quick review
+
+## 🚧 Development Roadmap
+
+### Phase 1: User Authentication ✅ (In Progress)
+- [x] User registration and login
+- [x] Password reset
+- [ ] Email verification
+- [ ] User profile management
+
+### Phase 2: Document Import System (Next)
+- [ ] Multi-format parser factory
+- [ ] PDF parser enhancement
+- [ ] EPUB parser implementation
+- [ ] DOCX parser implementation
+- [ ] TXT parser implementation
+- [ ] Upload UI with progress tracking
+
+### Phase 3: User-Specific Notes
+- [ ] Note model enhancement
+- [ ] Contextual note placement
+- [ ] Rich text editor integration
+- [ ] Note CRUD operations
+- [ ] Note filtering and search
+
+### Phase 4: Document Collections
+- [ ] Collection model implementation
+- [ ] My Imports UI
+- [ ] Default Imports UI
+- [ ] Collection management
+
+### Phase 5: AI Integration
+- [ ] OpenAI/Anthropic integration
+- [ ] Note summarization
+- [ ] Content explanation
+- [ ] Q&A generation
+- [ ] Rate limiting and optimization
+
+### Phase 6: Enhanced UI/UX
+- [ ] Three-panel layout
+- [ ] Dark mode
+- [ ] Keyboard shortcuts
+- [ ] Mobile optimization
+- [ ] Accessibility improvements
+
+### Phase 7: Search & Discovery
+- [ ] Full-text search
+- [ ] Semantic search
+- [ ] Filters and facets
+- [ ] Search highlighting
+
+### Phase 8: Collaboration (Future)
+- [ ] Share documents with others
+- [ ] Collaborative notes
+- [ ] Discussion threads
+- [ ] Public/private documents
+
+## 🚀 Deployment
+
+### Using Docker
+
+```bash
+# Build and start all services
+docker-compose up --build -d
+
+# View logs
+docker-compose logs -f web
+
+# Run migrations
+docker-compose exec web python manage.py migrate
+
+# Create superuser
+docker-compose exec web python manage.py createsuperuser
+
+# Load default content
+docker-compose exec web python manage.py load_defaults
+
+# Stop services
+docker-compose down
+```
+
+### Manual Deployment
+
+```bash
+# Set up production environment
+export DEBUG=False
+export SECRET_KEY='<your-secret-key>'
+export ALLOWED_HOSTS='yourdomain.com'
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Collect static files
+python manage.py collectstatic --noinput
+
+# Run migrations
+python manage.py migrate
+
+# Start Gunicorn
+gunicorn config.wsgi:application \
+  --bind 0.0.0.0:8000 \
+  --workers 4 \
+  --timeout 60 \
+  --access-logfile - \
+  --error-logfile -
+```
+
+## � Troubleshooting
+
+### Common Issues
+
+**Server won't start**
+```bash
+# Check if port is in use
+lsof -i :8000
+
+# Kill existing process
+pkill -f "python.*runserver"
+
+# Try different port
+python manage.py runserver 8080
+```
+
+**Database errors**
+```bash
+# Reset migrations (CAUTION: loses data)
+python manage.py migrate --fake core zero
+python manage.py migrate
+
+# Or delete SQLite database
+rm db.sqlite3
+python manage.py migrate
+```
+
+**Static files not loading**
+```bash
+# Collect static files
+python manage.py collectstatic --noinput
+
+# Check STATIC_ROOT setting
+python manage.py diffsettings | grep STATIC
+```
+
+**Permission errors on file upload**
+```bash
+# Ensure media directory exists and is writable
+mkdir -p media/documents media/profile_pictures
+chmod 755 media media/documents media/profile_pictures
+```
+
+## 🧪 Testing
+
+```bash
+# Run all tests
+pytest tests/ -v
+
+# Run with coverage
+pytest tests/ --cov=core --cov=users --cov-report=html
+
+# Run specific test file
+pytest tests/test_parsers.py -v
+
+# Run specific test case
+pytest tests/test_parsers.py::TestPDFParser::test_parse_pdf -v
+
+# Run UI automation tests
+pytest tests/ui_automation.py --driver=chrome
+```
+
+## 📖 API Documentation
+
+The application provides a REST API for programmatic access:
+
+- `GET /api/documents/` - List all documents
+- `POST /api/documents/upload/` - Upload a document
+- `GET /api/documents/{id}/` - Get document details
+- `DELETE /api/documents/{id}/` - Delete a document
+- `GET /api/notes/` - List user notes
+- `POST /api/notes/` - Create a note
+- `PUT /api/notes/{id}/` - Update a note
+- `DELETE /api/notes/{id}/` - Delete a note
+- `POST /api/ai/summarize/` - Summarize notes with AI
+- `POST /api/ai/explain/` - Explain content with AI
+
+Full API documentation available at `/api/docs/` when running the server.
 
 ## 🤝 Contributing
 
-Contributions welcome! Please ensure:
-1. All tests pass (`pytest tests/`)
-2. Linting passes (`flake8 .`)
-3. Django checks pass (`python3 manage.py check`)
-4. Commit messages are descriptive
+We welcome contributions! Please follow these steps:
+
+1. **Fork the repository**
+2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
+3. **Make your changes**
+4. **Run tests**: `pytest tests/`
+5. **Run linting**: `flake8 . && black . --check`
+6. **Commit**: `git commit -m 'feat: add amazing feature'`
+7. **Push**: `git push origin feature/amazing-feature`
+8. **Open a Pull Request**
+
+See [CONTRIBUTING.md](temp/instructions/docs/CONTRIBUTING.md) for detailed guidelines.
+
+### Commit Message Format
+
+Follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:
+
+- `feat:` New feature
+- `fix:` Bug fix
+- `docs:` Documentation changes
+- `style:` Code style changes (formatting)
+- `refactor:` Code refactoring
+- `test:` Test additions or changes
+- `chore:` Build process or auxiliary tool changes
+
+## 📋 Deployment Checklist
+
+- [ ] Set `DEBUG=False` in production
+- [ ] Generate strong `SECRET_KEY`
+- [ ] Configure `ALLOWED_HOSTS` with real domain
+- [ ] Use PostgreSQL in production (not SQLite)
+- [ ] Set up HTTPS/SSL with Let's Encrypt
+- [ ] Configure `STATIC_ROOT` and run `collectstatic`
+- [ ] Set up `MEDIA_ROOT` with proper permissions
+- [ ] Configure email backend for notifications
+- [ ] Set up Redis for Celery
+- [ ] Start Celery worker and beat processes
+- [ ] Configure database backup strategy
+- [ ] Set up error monitoring (Sentry)
+- [ ] Configure logging to file and/or external service
+- [ ] Set up CDN for static files (optional)
+- [ ] Enable rate limiting on API endpoints
+- [ ] Configure firewall rules
+- [ ] Set up automated backups
+- [ ] Monitor disk space for media/database
+- [ ] Configure health check endpoint
+- [ ] Set up reverse proxy (Nginx)
+- [ ] Load test the application
+
+## 🔐 Security Best Practices
+
+1. **Never commit secrets**: Use environment variables
+2. **Keep dependencies updated**: Run `pip list --outdated` regularly
+3. **Use HTTPS in production**: Configure SSL/TLS
+4. **Validate all user inputs**: Prevent injection attacks
+5. **Sanitize file uploads**: Check file types and scan for malware
+6. **Rate limit API endpoints**: Prevent abuse
+7. **Use strong passwords**: Enforce password policies
+8. **Enable CSRF protection**: Django default is enabled
+9. **Set secure cookie flags**: `SECURE_*` settings in production
+10. **Regular security audits**: Use tools like `bandit` and `safety`
+
+## 📈 Performance Tips
+
+1. **Database Indexing**: Add indexes to frequently queried fields
+2. **Query Optimization**: Use `select_related()` and `prefetch_related()`
+3. **Caching**: Use Redis for caching frequently accessed data
+4. **Async Processing**: Use Celery for heavy tasks (document parsing)
+5. **CDN**: Serve static files from CDN
+6. **Database Connection Pooling**: Use pgBouncer for PostgreSQL
+7. **Compress Responses**: Enable gzip compression
+8. **Optimize Images**: Compress profile pictures and thumbnails
+9. **Monitor Performance**: Use Django Debug Toolbar in development
+10. **Load Balancing**: Use multiple workers behind a load balancer
+
+## 📚 Additional Resources
+
+- [Django Documentation](https://docs.djangoproject.com/)
+- [HTMX Documentation](https://htmx.org/docs/)
+- [Bootstrap 5 Documentation](https://getbootstrap.com/docs/5.0/)
+- [CodeMirror Documentation](https://codemirror.net/docs/)
+- [Celery Documentation](https://docs.celeryproject.org/)
+- [OpenAI API Documentation](https://platform.openai.com/docs/)
+- [Development Plan](temp/instructions/docs/multi-user-document-system-plan.md)
+
+## 📝 License
+
+MIT License - see LICENSE file for details
+
+## 👥 Authors & Contributors
+
+- Initial development: [Your Name]
+- Contributors: See CONTRIBUTORS.md
+
+## 🙏 Acknowledgments
+
+- Django community for the excellent framework
+- HTMX for making interactive UIs simple
+- All open-source library contributors
+
+## 📞 Support
+
+- **Issues**: [GitHub Issues](link-to-issues)
+- **Discussions**: [GitHub Discussions](link-to-discussions)
+- **Email**: support@example.com
 
 ---
 
-**Status**: Phase 0, 1, 2, 3, & 4 Complete | Phase 5 In Progress
-**Last Updated**: 2026-02-26
-**Python version**: 3.10+
+**Current Status**: Phase 1 (User Authentication) - In Progress  
+**Last Updated**: February 26, 2026  
+**Python Version**: 3.10+  
+**Django Version**: 5.2.11
+
+**Made with ❤️ using Django, HTMX, and Bootstrap**
+

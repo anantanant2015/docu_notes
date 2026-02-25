@@ -9,12 +9,24 @@ class Category(MP_Node):
     """
     Nested Category structure using Modified Preorder Traversal Tree (via django-treebeard).
     Allows hierarchical organization of learning content (MPPT Tree).
+    Can be user-owned or system-wide default.
     """
 
-    name = models.CharField(max_length=255, unique=True)
+    name = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
     icon = models.CharField(
         max_length=50, blank=True, null=True, help_text="Icon class or emoji"
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="categories",
+        null=True,
+        blank=True,
+        help_text="Owner of the category. Null for system-wide defaults.",
+    )
+    is_default = models.BooleanField(
+        default=False, help_text="Is this a system-wide default category?"
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -26,16 +38,26 @@ class Category(MP_Node):
         verbose_name_plural = "Categories"
 
     def __str__(self):
-        return self.name
+        prefix = "[Default] " if self.is_default else ""
+        return f"{prefix}{self.name}"
 
 
 class Topic(models.Model):
     """
     Core learning unit. Belongs to a Category and contains learning content.
+    Can be linked to an imported document.
     """
 
     category = models.ForeignKey(
         Category, on_delete=models.CASCADE, related_name="topics"
+    )
+    source_document = models.ForeignKey(
+        "ImportedDocument",
+        on_delete=models.SET_NULL,
+        related_name="topics",
+        null=True,
+        blank=True,
+        help_text="The source document this topic was imported from",
     )
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
@@ -65,10 +87,19 @@ class Topic(models.Model):
 class Note(models.Model):
     """
     Content blocks linked to Topics.
-    Allows for structured bullet points, code snippets, tips, etc.
+Allows for structured bullet points, code snippets, tips, etc.
+    Can be user-created for personal annotations or system-generated.
     """
 
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="notes")
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="notes",
+        null=True,
+        blank=True,
+        help_text="User who created this note. Null for system-generated notes.",
+    )
     title = models.CharField(max_length=255)
     content = models.TextField(
         help_text="Note content - can include code snippets, lists, etc."
@@ -84,16 +115,38 @@ class Note(models.Model):
         ],
         default="text",
     )
+    section_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        help_text="ID of the content section this note references",
+    )
+    position = models.IntegerField(
+        default=0, help_text="Position within the topic content"
+    )
+    is_shared = models.BooleanField(
+        default=False, help_text="Is this note visible to others?"
+    )
+    parent_note = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        related_name="replies",
+        null=True,
+        blank=True,
+        help_text="Parent note for threaded discussions",
+    )
     order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "Note"
         verbose_name_plural = "Notes"
-        ordering = ["topic", "order"]
+        ordering = ["topic", "position", "order"]
 
     def __str__(self):
-        return f"{self.topic.title} - {self.title}"
+        user_info = f" by {self.user.username}" if self.user else " (System)"
+        return f"{self.topic.title} - {self.title}{user_info}"
 
 
 class Question(models.Model):
@@ -175,3 +228,101 @@ class UserProgress(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.topic.title}"
+
+
+class DocumentCollection(models.Model):
+    """
+    A collection of documents belonging to a user.
+    System-wide default collections (like pynotes, cs253) have user=None.
+    """
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="document_collections",
+        null=True,
+        blank=True,
+        help_text="Owner of the collection. Null for system-wide defaults.",
+    )
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    is_default = models.BooleanField(
+        default=False, help_text="Is this a system-wide default collection?"
+    )
+    icon = models.CharField(
+        max_length=50, blank=True, null=True, help_text="Icon class or emoji"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Document Collection"
+        verbose_name_plural = "Document Collections"
+        ordering = ["-is_default", "name"]
+
+    def __str__(self):
+        if self.is_default:
+            return f"[Default] {self.name}"
+        return f"{self.user.username if self.user else 'System'} - {self.name}"
+
+
+class ImportedDocument(models.Model):
+    """
+    Tracks documents imported by users or system defaults.
+    """
+
+    FILE_TYPE_CHOICES = [
+        ("pdf", "PDF"),
+        ("epub", "EPUB"),
+        ("docx", "DOCX"),
+        ("txt", "Text"),
+        ("xlsx", "Excel"),
+    ]
+
+    STATUS_CHOICES = [
+        ("pending", "Pending"),
+        ("processing", "Processing"),
+        ("completed", "Completed"),
+        ("failed", "Failed"),
+    ]
+
+    collection = models.ForeignKey(
+        DocumentCollection,
+        on_delete=models.CASCADE,
+        related_name="documents",
+        help_text="Collection this document belongs to",
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="imported_documents",
+        null=True,
+        blank=True,
+        help_text="User who imported this document. Null for system defaults.",
+    )
+    title = models.CharField(max_length=500)
+    file_path = models.CharField(max_length=500, help_text="Path to the uploaded file")
+    file_type = models.CharField(max_length=10, choices=FILE_TYPE_CHOICES)
+    file_size = models.IntegerField(help_text="File size in bytes")
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default="pending"
+    )
+    error_message = models.TextField(
+        blank=True, null=True, help_text="Error message if processing failed"
+    )
+    metadata = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Additional metadata (pages, author, etc.)",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Imported Document"
+        verbose_name_plural = "Imported Documents"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.file_type.upper()})"
+

@@ -2,7 +2,16 @@ from django.contrib import admin
 from treebeard.admin import TreeAdmin
 from treebeard.forms import movenodeform_factory
 
-from .models import Category, Topic, Note, Question, Choice, UserProgress
+from .models import (
+    Category,
+    Topic,
+    Note,
+    Question,
+    Choice,
+    UserProgress,
+    DocumentCollection,
+    ImportedDocument,
+)
 
 
 @admin.register(Category)
@@ -10,20 +19,31 @@ class CategoryAdmin(TreeAdmin):
     """Admin for hierarchical Category model using django-treebeard"""
 
     form = movenodeform_factory(Category)
-    list_display = ("name", "description")
-    search_fields = ("name",)
+    list_display = ("name", "user", "is_default", "description")
+    list_filter = ("is_default", "user")
+    search_fields = ("name", "description")
 
 
 @admin.register(Topic)
 class TopicAdmin(admin.ModelAdmin):
     """Admin for Topic model"""
 
-    list_display = ("title", "category", "difficulty_level", "order", "created_at")
-    list_filter = ("category", "difficulty_level", "created_at")
+    list_display = (
+        "title",
+        "category",
+        "source_document",
+        "difficulty_level",
+        "order",
+        "created_at",
+    )
+    list_filter = ("category", "difficulty_level", "source_document", "created_at")
     search_fields = ("title", "description", "content")
     ordering = ("category", "order")
     fieldsets = (
-        ("Basic Information", {"fields": ("title", "category", "difficulty_level")}),
+        (
+            "Basic Information",
+            {"fields": ("title", "category", "source_document", "difficulty_level")},
+        ),
         ("Content", {"fields": ("description", "content"), "classes": ("wide",)}),
         ("Ordering", {"fields": ("order",)}),
         (
@@ -38,17 +58,32 @@ class TopicAdmin(admin.ModelAdmin):
 class NoteAdmin(admin.ModelAdmin):
     """Admin for Note model"""
 
-    list_display = ("title", "topic", "note_type", "order", "created_at")
-    list_filter = ("topic", "note_type", "created_at")
-    search_fields = ("title", "content")
-    ordering = ("topic", "order")
-    fieldsets = (
-        ("Basic Information", {"fields": ("title", "topic", "note_type")}),
-        ("Content", {"fields": ("content",), "classes": ("wide",)}),
-        ("Ordering", {"fields": ("order",)}),
-        ("Timestamps", {"fields": ("created_at",), "classes": ("collapse",)}),
+    list_display = (
+        "title",
+        "topic",
+        "user",
+        "note_type",
+        "position",
+        "is_shared",
+        "created_at",
     )
-    readonly_fields = ("created_at",)
+    list_filter = ("topic", "user", "note_type", "is_shared", "created_at")
+    search_fields = ("title", "content", "user__username")
+    ordering = ("topic", "position", "order")
+    fieldsets = (
+        ("Basic Information", {"fields": ("title", "topic", "user", "note_type")}),
+        ("Content", {"fields": ("content",), "classes": ("wide",)}),
+        (
+            "Positioning",
+            {"fields": ("section_id", "position", "order", "parent_note")},
+        ),
+        ("Sharing", {"fields": ("is_shared",)}),
+        (
+            "Timestamps",
+            {"fields": ("created_at", "updated_at"), "classes": ("collapse",)},
+        ),
+    )
+    readonly_fields = ("created_at", "updated_at")
 
 
 class ChoiceInline(admin.TabularInline):
@@ -104,3 +139,58 @@ class UserProgressAdmin(admin.ModelAdmin):
             {"fields": ("created_at", "last_attempted"), "classes": ("collapse",)},
         ),
     )
+
+
+@admin.register(DocumentCollection)
+class DocumentCollectionAdmin(admin.ModelAdmin):
+    """Admin for DocumentCollection model"""
+
+    list_display = ("name", "user", "is_default", "created_at")
+    list_filter = ("is_default", "created_at")
+    search_fields = ("name", "description", "user__username")
+    ordering = ("-is_default", "name")
+    readonly_fields = ("created_at", "updated_at")
+    fieldsets = (
+        ("Basic Information", {"fields": ("name", "description", "icon")}),
+        ("Ownership", {"fields": ("user", "is_default")}),
+        (
+            "Timestamps",
+            {"fields": ("created_at", "updated_at"), "classes": ("collapse",)},
+        ),
+    )
+
+
+@admin.register(ImportedDocument)
+class ImportedDocumentAdmin(admin.ModelAdmin):
+    """Admin for ImportedDocument model"""
+
+    list_display = (
+        "title",
+        "file_type",
+        "collection",
+        "user",
+        "status",
+        "file_size_kb",
+        "created_at",
+    )
+    list_filter = ("file_type", "status", "collection", "created_at")
+    search_fields = ("title", "user__username", "collection__name")
+    ordering = ("-created_at",)
+    readonly_fields = ("created_at", "updated_at", "file_size_kb")
+    fieldsets = (
+        ("Basic Information", {"fields": ("title", "collection", "user")}),
+        ("File Information", {"fields": ("file_path", "file_type", "file_size_kb")}),
+        ("Status", {"fields": ("status", "error_message")}),
+        ("Metadata", {"fields": ("metadata",), "classes": ("wide",)}),
+        (
+            "Timestamps",
+            {"fields": ("created_at", "updated_at"), "classes": ("collapse",)},
+        ),
+    )
+
+    def file_size_kb(self, obj):
+        """Display file size in KB"""
+        return f"{obj.file_size / 1024:.2f} KB" if obj.file_size else "0 KB"
+
+    file_size_kb.short_description = "File Size"
+

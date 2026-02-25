@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - DocuNotes{% endblock %}
+
+{% block content %}
+<div class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    Organize Your Knowledge with DocuNotes
+                </h1>
+                <p class="lead mb-4">
+                    A powerful document management and note-taking system. Import PDFs, EPUBs, DOCX files, and more. 
+                    Take contextual notes, execute code, and leverage AI for summaries and explanations.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'users:register' %}" class="btn btn-light btn-lg">
+                        <i class="bi bi-person-plus"></i> Get Started Free
+                    </a>
+                    <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <div class="card shadow-lg">
+                    <div class="card-body p-0">
+                        <img src="https://via.placeholder.com/600x400/6c757d/ffffff?text=DocuNotes+Dashboard" 
+                             alt="DocuNotes Dashboard" 
+                             class="img-fluid rounded">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2 class="display-6 fw-bold mb-3">Features</h2>
+            <p class="lead text-muted">Everything you need for effective document management and learning</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-file-earmark-text text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">Multi-Format Support</h5>
+                    <p class="card-text text-muted">
+                        Import documents in PDF, EPUB, DOCX, TXT, and XLSX formats. 
+                        Automatic parsing and structure detection.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-sticky text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">Contextual Notes</h5>
+                    <p class="card-text text-muted">
+                        Add notes directly to specific document sections. 
+                        Support for text, code snippets, tips, and warnings.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-robot text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">AI-Powered</h5>
+                    <p class="card-text text-muted">
+                        Summarize notes, explain complex concepts, and generate quiz questions 
+                        with AI assistance.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-code-slash text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">Code Sandbox</h5>
+                    <p class="card-text text-muted">
+                        Integrated Python sandbox with syntax highlighting. 
+                        Execute code securely with real-time output.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-folder-tree text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">Hierarchical Organization</h5>
+                    <p class="card-text text-muted">
+                        Organize documents in categories with unlimited nesting. 
+                        Easy navigation and search.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-graph-up text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">Progress Tracking</h5>
+                    <p class="card-text text-muted">
+                        Track your learning progress with quizzes and completion status. 
+                        Monitor your knowledge growth.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2 class="display-6 fw-bold mb-3">How It Works</h2>
+        </div>
+    </div>
+
+    <div class="row g-4 align-items-center mb-5">
+        <div class="col-md-3">
+            <div class="text-center">
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px; font-size: 32px; font-weight: bold;">
+                    1
+                </div>
+                <h5>Sign Up</h5>
+                <p class="text-muted">Create your free account in seconds</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="text-center">
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px; font-size: 32px; font-weight: bold;">
+                    2
+                </div>
+                <h5>Import Documents</h5>
+                <p class="text-muted">Upload your PDFs, EPUBs, or other documents</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="text-center">
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px; font-size: 32px; font-weight: bold;">
+                    3
+                </div>
+                <h5>Take Notes</h5>
+                <p class="text-muted">Add contextual notes as you read</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="text-center">
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px; font-size: 32px; font-weight: bold;">
+                    4
+                </div>
+                <h5>Learn & Grow</h5>
+                <p class="text-muted">Use AI features and track your progress</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row bg-light rounded p-5">
+        <div class="col-12 text-center">
+            <h2 class="display-6 fw-bold mb-3">Ready to Get Started?</h2>
+            <p class="lead text-muted mb-4">
+                Join DocuNotes today and transform the way you organize and learn from your documents.
+            </p>
+            <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-person-plus"></i> Create Free Account
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
