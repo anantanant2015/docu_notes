@@ -1,0 +1,42 @@
+<article class="p-4">
+  <h2>{{ topic.title }}</h2>
+  <p class="text-muted">Category: {{ topic.category.name }} • {{ topic.difficulty_level }}</p>
+
+  {% if request.user.is_authenticated %}
+    {% with score=user_progress.quiz_score|default_if_none:0 %}
+      <div class="mb-3">
+        <label class="form-label">Progress</label>
+        <div class="progress">
+          <div class="progress-bar" role="progressbar" style="width: {{ score }}%;" aria-valuenow="{{ score }}" aria-valuemin="0" aria-valuemax="100">
+            {{ score|floatformat:0 }}%
+          </div>
+        </div>
+        {% if user_progress %}
+          <small class="text-muted">Last attempted: {{ user_progress.last_attempted }}</small>
+        {% else %}
+          <small class="text-muted">No quiz attempts yet.</small>
+        {% endif %}
+      </div>
+    {% endwith %}
+  {% else %}
+    <div class="alert alert-light border">Log in to track progress and save quiz scores.</div>
+  {% endif %}
+
+  <div class="mt-3 topic-content">{{ topic.content|safe }}</div>
+
+  {% if topic.notes.exists %}
+    <hr />
+    <h5>Notes</h5>
+    <ul>
+      {% for n in topic.notes.all %}
+        <li><strong>{{ n.title }}</strong>: {{ n.content|linebreaks }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <div class="mt-4" id="quiz-pane">
+    <button class="btn btn-outline-primary" hx-get="{% url 'core:topic_quiz' topic.id %}" hx-target="#quiz-pane" hx-swap="innerHTML">
+      Take Quiz
+    </button>
+  </div>
+</article>
