@@ -1,82 +1,42 @@
-version: '3.8'
-
-services:
-  web:
-    build: .
-    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000
-    volumes:
-      - .:/app
-      - staticfiles:/app/staticfiles
-      - media:/app/media
-    ports:
-      - '8000:8000'
-    env_file:
-      - .env
-    depends_on:
-      - db
-
-  db:
-    image: postgres:15
-    restart: always
-    environment:
-      POSTGRES_DB: pylearn_db
-      POSTGRES_USER: pylearn_user
-      POSTGRES_PASSWORD: pylearn_pass
-    volumes:
-      - postgres_data:/var/lib/postgresql/data/
-
-volumes:
-  postgres_data:
-  staticfiles:
-  media:
 version: '3.9'
 
 services:
-  # PostgreSQL Database Service
   db:
     image: postgres:15-alpine
-    container_name: pylearn_db
+    restart: always
     environment:
-      POSTGRES_DB: pylearn_db
-      POSTGRES_USER: pylearn_user
-      POSTGRES_PASSWORD: pylearn_password
-      POSTGRES_HOST_AUTHENTICATION_METHOD: md5
+      POSTGRES_DB: ${DB_NAME:-pylearn_db}
+      POSTGRES_USER: ${DB_USER:-pylearn_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-pylearn_password}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pylearn_user -d pylearn_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-pylearn_user} -d ${DB_NAME:-pylearn_db}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # Django Web Service
   web:
     build: .
     container_name: pylearn_web
+    env_file:
+      - .env
     environment:
-      DEBUG: "False"
-      SECRET_KEY: "django-insecure-docker-prod-change-this"
-      ALLOWED_HOSTS: "localhost,127.0.0.1,web"
-      DB_ENGINE: "django.db.backends.postgresql"
-      DB_NAME: "pylearn_db"
-      DB_USER: "pylearn_user"
-      DB_PASSWORD: "pylearn_password"
-      DB_HOST: "db"
-      DB_PORT: "5432"
+      DJANGO_SETTINGS_MODULE: config.settings
     ports:
       - "8000:8000"
     volumes:
-      - .:/app
+      - .:/app:cached
       - static_volume:/app/staticfiles
       - media_volume:/app/media
     depends_on:
       db:
         condition: service_healthy
     command: >
-      sh -c "python3 manage.py migrate &&
-             python3 manage.py collectstatic --noinput &&
+      sh -c "python3 manage.py migrate --noinput && \ 
+             python3 manage.py collectstatic --noinput && \ 
              gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4"
 
 volumes:
