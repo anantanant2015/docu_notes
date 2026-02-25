@@ -5,18 +5,15 @@ A comprehensive Django-based learning platform that ingests raw PDFs, CSVs, and 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.10+
 - Docker & Docker Compose
-- pipx (for virtual environment management)
+- pipx (for virtual environment management and tool execution)
 
 ### Setup
 
 ```bash
-# Install pipx (if not already installed)
-python3 -m pip install --user pipx
-
-# Create virtual environment using Python 3.11
-python3.11 -m venv venv
+# Create virtual environment using Python 3
+python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
@@ -40,15 +37,16 @@ docker-compose up --build
 
 ### Phase 0: Environment & Infrastructure ✅
 
-- [ ] Initialize Git & .gitignore
-- [ ] Django Skeleton & Custom User Model
+- [x] Initialize Git & .gitignore
+- [x] Django Skeleton & Custom User Model
+- [x] Requirements.txt with all dependencies
 - [ ] Create Dockerfile
 - [ ] Create docker-compose.yml (Django + PostgreSQL)
 - [ ] Setup GitHub Actions CI Pipeline
 
 ### Phase 1: Data Ingestion Engine 📂
 
-- [ ] Model Category (MPPT Tree), Topic, Note, Question/Choice
+- [ ] Admin panel registration for all models
 - [ ] Build management/commands/import_docs.py
 - [ ] Implement PDF extraction (PyMuPDF)
 - [ ] Implement CSV parsing (Pandas)
@@ -57,7 +55,8 @@ docker-compose up --build
 
 ### Phase 2: Learning UI & HTMX 📖
 
-- [ ] Build dynamic sidebar with Category tree navigation
+- [ ] Base templates with Bootstrap
+- [ ] Dynamic sidebar with Category tree navigation
 - [ ] Integrate HTMX for async content loading
 - [ ] Build Quiz Module with result tracking
 - [ ] Implement UserProgress tracking
@@ -107,7 +106,7 @@ PyLearn/
 ## 📦 Core Technologies
 
 - **Backend**: Django 5.2+ with DRF
-- **Database**: PostgreSQL
+- **Database**: PostgreSQL (with SQLite fallback for dev)
 - **Frontend**: HTMX + Vanilla JS (Monaco/CodeMirror)
 - **Containerization**: Docker & Docker Compose
 - **Testing**: Selenium, pytest
@@ -135,6 +134,7 @@ PyLearn/
 
 Run linting and tests:
 ```bash
+source venv/bin/activate
 pipx run flake8 .
 pipx run pytest tests/ui_automation.py
 ```
