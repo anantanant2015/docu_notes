@@ -87,4 +87,3 @@ def profile_view(request):
         "user": request.user,
     }
     return render(request, "users/profile.html", context)
-

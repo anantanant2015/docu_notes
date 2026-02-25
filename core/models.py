@@ -86,9 +86,9 @@ class Topic(models.Model):
 
 class Note(models.Model):
     """
-    Content blocks linked to Topics.
-Allows for structured bullet points, code snippets, tips, etc.
-    Can be user-created for personal annotations or system-generated.
+        Content blocks linked to Topics.
+    Allows for structured bullet points, code snippets, tips, etc.
+        Can be user-created for personal annotations or system-generated.
     """
 
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="notes")
@@ -304,9 +304,7 @@ class ImportedDocument(models.Model):
     file_path = models.CharField(max_length=500, help_text="Path to the uploaded file")
     file_type = models.CharField(max_length=10, choices=FILE_TYPE_CHOICES)
     file_size = models.IntegerField(help_text="File size in bytes")
-    status = models.CharField(
-        max_length=20, choices=STATUS_CHOICES, default="pending"
-    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
     error_message = models.TextField(
         blank=True, null=True, help_text="Error message if processing failed"
     )
@@ -325,4 +323,3 @@ class ImportedDocument(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.file_type.upper()})"
-

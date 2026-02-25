@@ -31,4 +31,3 @@ lxml==5.1.0
 
 # Code formatting
 black==24.2.0
-

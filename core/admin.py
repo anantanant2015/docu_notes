@@ -193,4 +193,3 @@ class ImportedDocumentAdmin(admin.ModelAdmin):
         return f"{obj.file_size / 1024:.2f} KB" if obj.file_size else "0 KB"
 
     file_size_kb.short_description = "File Size"
-

@@ -149,7 +149,7 @@ DocuNotes/
 - **Roles**: Support for different user types (instructor/student)
 
 ### 2. Document Import & Management
-- **Multi-Format Import**: 
+- **Multi-Format Import**:
   - **PDF**: Extract text and structure using PyMuPDF
   - **EPUB**: Parse chapters and content using ebooklib
   - **DOCX**: Extract formatted text using python-docx
@@ -182,7 +182,7 @@ DocuNotes/
 - **User-Specific**: Each user has private notes
 
 ### 5. AI-Powered Features 🤖
-- **Note Summarization**: 
+- **Note Summarization**:
   - Select multiple notes and get AI-generated summary
   - Configurable summary length (short, medium, detailed)
   - Key points extraction
@@ -817,10 +817,9 @@ MIT License - see LICENSE file for details
 
 ---
 
-**Current Status**: Phase 1 (User Authentication) - In Progress  
-**Last Updated**: February 26, 2026  
-**Python Version**: 3.10+  
+**Current Status**: Phase 1 (User Authentication) - In Progress
+**Last Updated**: February 26, 2026
+**Python Version**: 3.10+
 **Django Version**: 5.2.11
 
 **Made with ❤️ using Django, HTMX, and Bootstrap**
-

@@ -16,7 +16,9 @@ class UserRegistrationForm(UserCreationForm):
 
     email = forms.EmailField(
         required=True,
-        widget=forms.EmailInput(attrs={"class": "form-control", "placeholder": "Email"}),
+        widget=forms.EmailInput(
+            attrs={"class": "form-control", "placeholder": "Email"}
+        ),
     )
     first_name = forms.CharField(
         max_length=30,
@@ -97,7 +99,11 @@ class UserProfileForm(forms.ModelForm):
             "last_name": forms.TextInput(attrs={"class": "form-control"}),
             "email": forms.EmailInput(attrs={"class": "form-control"}),
             "bio": forms.Textarea(
-                attrs={"class": "form-control", "rows": 4, "placeholder": "Tell us about yourself..."}
+                attrs={
+                    "class": "form-control",
+                    "rows": 4,
+                    "placeholder": "Tell us about yourself...",
+                }
             ),
             "profile_picture": forms.FileInput(attrs={"class": "form-control"}),
         }
@@ -105,10 +111,6 @@ class UserProfileForm(forms.ModelForm):
     def clean_email(self):
         """Ensure email is unique (excluding current user)."""
         email = self.cleaned_data.get("email")
-        if (
-            User.objects.filter(email=email)
-            .exclude(pk=self.instance.pk)
-            .exists()
-        ):
+        if User.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("This email address is already in use.")
         return email
