@@ -221,7 +221,7 @@
       }
 
       .content-wrapper {
-        max-width: 900px;
+        max-width: 100%;
         margin: 0 auto;
         padding: 32px 48px;
       }
@@ -355,72 +355,7 @@
         margin-bottom: 4px;
       }
 
-      /* Notes panel - fixed on right */
-      .notes-panel {
-        position: fixed;
-        right: 0;
-        top: 64px;
-        width: 320px;
-        height: calc(100vh - 64px);
-        background: var(--md-notes-bg);
-        border-left: 4px solid var(--md-notes-border);
-        padding: 20px;
-        overflow-y: auto;
-        box-shadow: var(--md-shadow-lg);
-        z-index: 100;
-        display: block;
-      }
-
-      .notes-panel.has-notes {
-        /* Additional styling when notes are present */
-      }
-
-      .notes-panel::-webkit-scrollbar {
-        width: 8px;
-      }
-
-      .notes-panel::-webkit-scrollbar-track {
-        background: transparent;
-      }
-
-      .notes-panel::-webkit-scrollbar-thumb {
-        background: var(--md-notes-border);
-        border-radius: 4px;
-      }
-
-      .notes-title {
-        font-size: 16px;
-        font-weight: 500;
-        margin-bottom: 16px;
-        color: var(--md-on-surface);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .notes-content {
-        font-size: 14px;
-        line-height: 1.6;
-        color: var(--md-on-surface);
-        font-weight: 500;
-      }
-
-      [data-theme="light"] .notes-content {
-        color: #1a1a1a;
-      }
-
-      [data-theme="dark"] .notes-content {
-        color: #e8e8e8;
-      }
-
-      .notes-content p {
-        margin-bottom: 12px;
-      }
-
-      /* Adjust content when notes panel is visible */
-      .content-main.with-notes {
-        margin-right: 320px;
-      }
+      /* Notes panel - removed to expand content to full width */
 
       /* Empty state */
       .empty-state {
@@ -498,17 +433,6 @@
           {% endif %}
         </div>
       </main>
-
-      <!-- Notes panel (will be populated dynamically) -->
-      <aside class="notes-panel" id="notes-panel">
-        <div class="notes-title">
-          <span class="material-icons" style="font-size: 20px;">sticky_note_2</span>
-          Notes
-        </div>
-        <div class="notes-content" id="notes-content">
-          <p style="color: var(--md-divider);">Scroll through the document to see notes for each section.</p>
-        </div>
-      </aside>
     </div>
 
     <script>
@@ -538,8 +462,6 @@
       const sidebar = document.querySelector('.sidebar');
       const topicLinks = document.querySelectorAll('.topic-link');
       const topicSections = document.querySelectorAll('.topic-section');
-      const notesPanel = document.getElementById('notes-panel');
-      const notesContent = document.getElementById('notes-content');
 
       // Update active link on scroll
       function updateActiveLink() {
@@ -580,30 +502,6 @@
               behavior: 'smooth'
             });
           }
-
-          // Update notes panel
-          updateNotesPanel(currentSection);
-        }
-      }
-
-      // Extract and display notes for current section
-      function updateNotesPanel(section) {
-        const notesBlocks = section.querySelectorAll('.notes-block, .notes-inline');
-        
-        if (notesBlocks.length > 0) {
-          let notesHTML = '';
-          notesBlocks.forEach(block => {
-            // Clone the content to avoid moving elements
-            const clone = block.cloneNode(true);
-            notesHTML += clone.innerHTML;
-          });
-          notesContent.innerHTML = notesHTML;
-          notesPanel.classList.add('has-notes');
-          contentMain.classList.add('with-notes');
-        } else {
-          notesContent.innerHTML = '<p style="color: var(--md-divider); font-style: italic;">No notes for this section.</p>';
-          notesPanel.classList.remove('has-notes');
-          contentMain.classList.add('with-notes');
         }
       }
 
