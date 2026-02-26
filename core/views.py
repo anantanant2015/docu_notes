@@ -37,6 +37,7 @@ def index(request):
     
     # For authenticated users, show the main learning page
     root_categories = Category.get_root_nodes()
+    all_topics = Topic.objects.select_related("category").order_by("category__name", "order", "title")
     first_topic = None
     # Try to find a topic to display by default
     try:
@@ -47,7 +48,11 @@ def index(request):
     return render(
         request,
         "core/index.html",
-        {"categories": root_categories, "first_topic": first_topic},
+        {
+            "categories": root_categories,
+            "first_topic": first_topic,
+            "all_topics": all_topics,
+        },
     )
 
 
