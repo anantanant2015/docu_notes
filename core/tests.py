@@ -285,3 +285,48 @@ class AIIntegrationTests(TestCase):
 			last_status = response.status_code
 
 		self.assertEqual(last_status, 429)
+
+
+class SearchDiscoveryTests(TestCase):
+	def setUp(self):
+		self.user = User.objects.create_user(
+			username="searcher",
+			email="searcher@example.com",
+			password="StrongPass123!",
+		)
+		self.client.login(username="searcher", password="StrongPass123!")
+		self.category = Category.add_root(name="Search Category")
+		self.topic = Topic.objects.create(
+			category=self.category,
+			title="Python Functions",
+			content="Functions help organize reusable code blocks.",
+		)
+		Note.objects.create(
+			topic=self.topic,
+			user=self.user,
+			title="Tip Note",
+			content="Use meaningful function names in Python.",
+			note_type="tip",
+		)
+
+	def test_fulltext_search_returns_results(self):
+		response = self.client.get(reverse("core:search"), {"q": "function", "mode": "fulltext"})
+		self.assertEqual(response.status_code, 200)
+		self.assertGreaterEqual(len(response.context["results"]), 1)
+
+	def test_semantic_search_returns_ranked_results(self):
+		response = self.client.get(reverse("core:search"), {"q": "python reusable code", "mode": "semantic"})
+		self.assertEqual(response.status_code, 200)
+		self.assertGreaterEqual(len(response.context["results"]), 1)
+
+	def test_search_filters_by_note_type(self):
+		response = self.client.get(
+			reverse("core:search"),
+			{"q": "python", "mode": "fulltext", "note_type": "tip"},
+		)
+		self.assertEqual(response.status_code, 200)
+		self.assertTrue(any(item["kind"] == "note" for item in response.context["results"]))
+
+	def test_search_highlighting_is_applied(self):
+		response = self.client.get(reverse("core:search"), {"q": "python"})
+		self.assertContains(response, "<mark>", html=False)

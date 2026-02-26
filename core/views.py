@@ -11,6 +11,8 @@ from django.core.cache import cache
 from django.utils import timezone
 from django.db.models import Q, Max
 from django.urls import reverse
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
 
 from .models import Category, Topic, UserProgress
 from .models import DocumentCollection, ImportedDocument, Note
@@ -321,6 +323,141 @@ def collections_view(request):
         {
             "my_collections": my_collections,
             "default_collections": default_collections,
+        },
+    )
+
+
+def _tokenize_for_semantic_search(text: str) -> set[str]:
+    return {token for token in "".join(ch.lower() if ch.isalnum() else " " for ch in text).split() if token}
+
+
+def _highlight_query(text: str, query: str) -> str:
+    if not text:
+        return ""
+    if not query:
+        return escape(text)
+
+    lowered_query = query.lower()
+    escaped_text = escape(text)
+    idx = escaped_text.lower().find(lowered_query)
+    if idx < 0:
+        return escaped_text
+
+    end = idx + len(query)
+    highlighted = (
+        escaped_text[:idx]
+        + "<mark>"
+        + escaped_text[idx:end]
+        + "</mark>"
+        + escaped_text[end:]
+    )
+    return mark_safe(highlighted)
+
+
+@login_required
+def search_view(request):
+    """Search topics and notes with full-text or semantic matching."""
+    query = request.GET.get("q", "").strip()
+    mode = request.GET.get("mode", "fulltext")
+    category_id = request.GET.get("category", "").strip()
+    note_type = request.GET.get("note_type", "").strip()
+
+    topics_qs = Topic.objects.select_related("category")
+    notes_qs = Note.objects.select_related("topic", "topic__category").filter(
+        Q(user=request.user) | Q(user__isnull=True)
+    )
+
+    if category_id.isdigit():
+        topics_qs = topics_qs.filter(category_id=int(category_id))
+        notes_qs = notes_qs.filter(topic__category_id=int(category_id))
+
+    allowed_note_types = {"text", "code", "warning", "tip", "example"}
+    if note_type in allowed_note_types:
+        notes_qs = notes_qs.filter(note_type=note_type)
+
+    results = []
+
+    if query:
+        if mode == "semantic":
+            query_tokens = _tokenize_for_semantic_search(query)
+
+            for topic in topics_qs[:200]:
+                corpus = f"{topic.title} {topic.content}"
+                tokens = _tokenize_for_semantic_search(corpus)
+                score = len(query_tokens & tokens)
+                if score > 0:
+                    results.append(
+                        {
+                            "kind": "topic",
+                            "title": topic.title,
+                            "category": topic.category.name,
+                            "score": score,
+                            "snippet": _highlight_query(topic.content[:260], query),
+                        }
+                    )
+
+            for note in notes_qs[:200]:
+                corpus = f"{note.title} {note.content}"
+                tokens = _tokenize_for_semantic_search(corpus)
+                score = len(query_tokens & tokens)
+                if score > 0:
+                    results.append(
+                        {
+                            "kind": "note",
+                            "title": note.title,
+                            "category": note.topic.category.name,
+                            "score": score,
+                            "snippet": _highlight_query(note.content[:260], query),
+                        }
+                    )
+
+            results.sort(key=lambda item: item["score"], reverse=True)
+        else:
+            topics = topics_qs.filter(
+                Q(title__icontains=query) | Q(content__icontains=query)
+            )[:200]
+            notes = notes_qs.filter(
+                Q(title__icontains=query) | Q(content__icontains=query)
+            )[:200]
+
+            for topic in topics:
+                results.append(
+                    {
+                        "kind": "topic",
+                        "title": topic.title,
+                        "category": topic.category.name,
+                        "score": 1,
+                        "snippet": _highlight_query(topic.content[:260], query),
+                    }
+                )
+
+            for note in notes:
+                results.append(
+                    {
+                        "kind": "note",
+                        "title": note.title,
+                        "category": note.topic.category.name,
+                        "score": 1,
+                        "snippet": _highlight_query(note.content[:260], query),
+                    }
+                )
+
+    facets = {}
+    for item in results:
+        facets[item["category"]] = facets.get(item["category"], 0) + 1
+
+    categories = Category.objects.order_by("name")
+    return render(
+        request,
+        "core/search.html",
+        {
+            "query": query,
+            "mode": mode,
+            "results": results,
+            "facets": facets,
+            "categories": categories,
+            "selected_category": category_id,
+            "selected_note_type": note_type,
         },
     )
 

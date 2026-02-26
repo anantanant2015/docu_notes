@@ -5,6 +5,7 @@ app_name = "core"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("search/", views.search_view, name="search"),
     path("imports/", views.import_documents_view, name="import_documents"),
     path("collections/", views.collections_view, name="collections"),
     path("collections/create/", views.create_collection_view, name="create_collection"),

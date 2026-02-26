@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Search - DocuNotes{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h3 class="mb-3">Search & Discovery</h3>
+
+    <form method="get" class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-lg-4">
+                    <input type="text" class="form-control" name="q" value="{{ query }}" placeholder="Search topics and notes...">
+                </div>
+                <div class="col-lg-2">
+                    <select name="mode" class="form-select">
+                        <option value="fulltext" {% if mode == 'fulltext' %}selected{% endif %}>Full-text</option>
+                        <option value="semantic" {% if mode == 'semantic' %}selected{% endif %}>Semantic</option>
+                    </select>
+                </div>
+                <div class="col-lg-3">
+                    <select name="category" class="form-select">
+                        <option value="">All categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <select name="note_type" class="form-select">
+                        <option value="">All notes</option>
+                        <option value="text" {% if selected_note_type == 'text' %}selected{% endif %}>Text</option>
+                        <option value="code" {% if selected_note_type == 'code' %}selected{% endif %}>Code</option>
+                        <option value="warning" {% if selected_note_type == 'warning' %}selected{% endif %}>Warning</option>
+                        <option value="tip" {% if selected_note_type == 'tip' %}selected{% endif %}>Tip</option>
+                        <option value="example" {% if selected_note_type == 'example' %}selected{% endif %}>Example</option>
+                    </select>
+                </div>
+                <div class="col-lg-1 d-grid">
+                    <button class="btn btn-primary" type="submit">Go</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if query %}
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h5 class="mb-3">Results ({{ results|length }})</h5>
+                {% if results %}
+                    <div class="list-group">
+                        {% for result in results %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <div>
+                                        <span class="badge bg-secondary me-2">{{ result.kind|title }}</span>
+                                        <strong>{{ result.title }}</strong>
+                                    </div>
+                                    <span class="small text-muted">Relevance: {{ result.score }}</span>
+                                </div>
+                                <p class="small text-muted mb-2">Category: {{ result.category }}</p>
+                                <div class="small">{{ result.snippet }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No results found for your query.</p>
+                {% endif %}
+            </div>
+            <div class="col-lg-4">
+                <h5 class="mb-3">Facets</h5>
+                <div class="list-group">
+                    {% for category_name, count in facets.items %}
+                        <div class="list-group-item d-flex justify-content-between">
+                            <span>{{ category_name }}</span>
+                            <span class="badge bg-light text-dark">{{ count }}</span>
+                        </div>
+                    {% empty %}
+                        <div class="list-group-item text-muted">No facets available.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-muted">Enter a query to search across topics and notes.</p>
+    {% endif %}
+</div>
+{% endblock %}
