@@ -76,12 +76,7 @@ class FullFeatureUIDemoShowcaseTests(SeleniumDemoBase):
         self.fill(By.NAME, "title", "[DEMO] Showcase Note")
         self.fill(By.CSS_SELECTOR, "textarea[name='content']", "Created during showcase run")
         self.fill(By.NAME, "position", "1")
-        add_form = self.driver.find_element(
-            By.XPATH,
-            "//form[.//textarea[@name='content' and @data-rich-editor='true']]",
-        )
-        self.driver.execute_script("arguments[0].submit();", add_form)
-        self._pace()
+        self.click(By.XPATH, "//button[contains(normalize-space(.), 'Add Note')]")
         WebDriverWait(self.driver, self.wait_seconds).until(
             lambda _driver: Note.objects.filter(title="[DEMO] Showcase Note").exists()
         )
@@ -92,12 +87,7 @@ class FullFeatureUIDemoShowcaseTests(SeleniumDemoBase):
         self.fill(By.NAME, "title", "[DEMO] Showcase Note Updated")
         self.fill(By.CSS_SELECTOR, "textarea[name='content']", "Updated during showcase run")
         self.fill(By.NAME, "position", "2")
-        update_form = self.driver.find_element(
-            By.XPATH,
-            "//form[.//textarea[@name='content' and @data-rich-editor='true']]",
-        )
-        self.driver.execute_script("arguments[0].submit();", update_form)
-        self._pace()
+        self.click(By.XPATH, "//button[contains(normalize-space(.), 'Update Note')]")
         WebDriverWait(self.driver, self.wait_seconds).until(
             lambda _driver: Note.objects.filter(title="[DEMO] Showcase Note Updated").exists()
         )

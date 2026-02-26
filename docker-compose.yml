@@ -50,7 +50,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      TINYLLAMA_MODEL_PATH: /models/mistral-tiny-q4.gguf
+      TINYLLAMA_MODEL_PATH: /models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
       TINYLLAMA_PORT: 8080
       TINYLLAMA_CTX_SIZE: 1024
       TINYLLAMA_BATCH_SIZE: 64

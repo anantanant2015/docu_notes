@@ -1,746 +1,364 @@
-{% load static %}
-<!doctype html>
-<html lang="en" data-theme="light">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PyLearn - Python Notes</title>
-    <!-- Material Design Icons -->
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <!-- Google Fonts - Roboto -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <style>
-      :root {
-        /* Light theme colors */
-        --md-primary: #1976d2;
-        --md-primary-dark: #1565c0;
-        --md-primary-light: #42a5f5;
-        --md-secondary: #f57c00;
-        --md-surface: #ffffff;
-        --md-background: #fafafa;
-        --md-error: #d32f2f;
-        --md-on-primary: #ffffff;
-        --md-on-surface: #212121;
-        --md-on-background: #212121;
-        --md-divider: #e0e0e0;
-        --md-sidebar-bg: #ffffff;
-        --md-code-bg: #263238;
-        --md-code-text: #e8eaf6;
-        --md-notes-bg: #fff8e1;
-        --md-notes-border: #ffa726;
-        --md-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        --md-shadow-lg: 0 8px 16px rgba(0,0,0,0.15);
-      }
-
-      [data-theme="dark"] {
-        /* Dark theme colors */
-        --md-primary: #90caf9;
-        --md-primary-dark: #64b5f6;
-        --md-primary-light: #bbdefb;
-        --md-secondary: #ffb74d;
-        --md-surface: #1e1e1e;
-        --md-background: #121212;
-        --md-error: #ef5350;
-        --md-on-primary: #000000;
-        --md-on-surface: #e0e0e0;
-        --md-on-background: #e0e0e0;
-        --md-divider: #373737;
-        --md-sidebar-bg: #1e1e1e;
-        --md-code-bg: #0d1117;
-        --md-code-text: #c9d1d9;
-        --md-notes-bg: #2d2a1f;
-        --md-notes-border: #d7a44a;
-        --md-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        --md-shadow-lg: 0 8px 16px rgba(0,0,0,0.4);
-      }
-
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      html, body {
-        height: 100%;
-        font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-        background-color: var(--md-background);
-        color: var(--md-on-background);
-        transition: background-color 0.3s, color 0.3s;
-      }
-
-      html {
-        scroll-behavior: smooth;
-      }
-
-      .app-layout {
-        display: flex;
-        height: 100vh;
-        overflow: hidden;
-      }
-
-      .skip-link {
-        position: absolute;
-        top: -40px;
-        left: 8px;
-        background: var(--md-primary);
-        color: var(--md-on-primary);
-        padding: 8px 12px;
-        border-radius: 4px;
-        z-index: 2000;
-        text-decoration: none;
-      }
-
-      .skip-link:focus {
-        top: 8px;
-      }
-
-      /* Header with theme toggle */
-      .app-header {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 64px;
-        background: var(--md-surface);
-        border-bottom: 1px solid var(--md-divider);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 24px;
-        z-index: 1000;
-        box-shadow: var(--md-shadow);
-      }
-
-      .app-title {
-        font-size: 20px;
-        font-weight: 500;
-        color: var(--md-primary);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .theme-toggle {
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 8px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: background-color 0.2s;
-      }
-
-      .theme-toggle:hover {
-        background-color: rgba(0, 0, 0, 0.04);
-      }
-
-      [data-theme="dark"] .theme-toggle:hover {
-        background-color: rgba(255, 255, 255, 0.08);
-      }
-
-      .theme-toggle .material-icons {
-        font-size: 24px;
-        color: var(--md-on-surface);
-      }
-
-      /* Sidebar */
-      .sidebar {
-        width: 280px;
-        height: calc(100vh - 64px);
-        margin-top: 64px;
-        background-color: var(--md-sidebar-bg);
-        border-right: 1px solid var(--md-divider);
-        overflow-y: auto;
-        padding: 16px;
-        flex-shrink: 0;
-      }
-
-      .sidebar-search {
-        margin-bottom: 12px;
-      }
-
-      .sidebar-search input {
-        width: 100%;
-        border: 1px solid var(--md-divider);
-        border-radius: 6px;
-        padding: 8px 10px;
-        background: var(--md-surface);
-        color: var(--md-on-surface);
-      }
-
-      .sidebar::-webkit-scrollbar {
-        width: 8px;
-      }
-
-      .sidebar::-webkit-scrollbar-track {
-        background: var(--md-background);
-      }
-
-      .sidebar::-webkit-scrollbar-thumb {
-        background: var(--md-divider);
-        border-radius: 4px;
-      }
-
-      .sidebar::-webkit-scrollbar-thumb:hover {
-        background: var(--md-primary-light);
-      }
-
-      .category-section {
-        margin-bottom: 24px;
-      }
-
-      .category-title {
-        font-size: 12px;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--md-primary);
-        margin-bottom: 8px;
-        padding: 8px 12px;
-      }
-
-      .topic-link {
-        display: block;
-        padding: 10px 12px;
-        margin-bottom: 4px;
-        border-radius: 4px;
-        text-decoration: none;
-        color: var(--md-on-surface);
-        font-size: 14px;
-        transition: background-color 0.2s, color 0.2s;
-      }
-
-      .topic-link:hover {
-        background-color: rgba(25, 118, 210, 0.08);
-        color: var(--md-primary);
-      }
-
-      .topic-link.active {
-        background-color: rgba(25, 118, 210, 0.12);
-        color: var(--md-primary);
-        font-weight: 500;
-      }
-
-      /* Main content area */
-      .content-main {
-        flex: 1;
-        height: calc(100vh - 64px);
-        margin-top: 64px;
-        overflow-y: auto;
-        position: relative;
-      }
-
-      .content-main::-webkit-scrollbar {
-        width: 12px;
-      }
-
-      .content-main::-webkit-scrollbar-track {
-        background: var(--md-background);
-      }
-
-      .content-main::-webkit-scrollbar-thumb {
-        background: var(--md-divider);
-        border-radius: 6px;
-      }
-
-      .content-main::-webkit-scrollbar-thumb:hover {
-        background: var(--md-primary-light);
-      }
-
-      .content-wrapper {
-        max-width: 100%;
-        margin: 0 auto;
-        padding: 32px 48px;
-      }
-
-      .notes-panel {
-        width: 300px;
-        height: calc(100vh - 64px);
-        margin-top: 64px;
-        border-left: 1px solid var(--md-divider);
-        background: var(--md-surface);
-        padding: 16px;
-        overflow-y: auto;
-        flex-shrink: 0;
-      }
-
-      .notes-panel h4 {
-        font-size: 16px;
-        margin-bottom: 12px;
-      }
-
-      .shortcut-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-      }
-
-      .shortcut-list li {
-        margin-bottom: 8px;
-        font-size: 14px;
-      }
-
-      .shortcut-key {
-        display: inline-block;
-        min-width: 48px;
-        text-align: center;
-        border: 1px solid var(--md-divider);
-        border-radius: 4px;
-        padding: 2px 6px;
-        margin-right: 8px;
-        font-family: monospace;
-      }
-
-      /* Topic sections */
-      .topic-section {
-        margin-bottom: 64px;
-        scroll-margin-top: 80px;
-      }
-
-      .topic-header {
-        margin-bottom: 24px;
-        padding-bottom: 16px;
-        border-bottom: 2px solid var(--md-divider);
-      }
-
-      .category-label {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 16px;
-        background: var(--md-primary);
-        color: var(--md-on-primary);
-        font-size: 12px;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 12px;
-      }
-
-      .topic-title {
-        font-size: 32px;
-        font-weight: 500;
-        color: var(--md-on-surface);
-        margin: 0;
-      }
-
-      /* Content styling */
-      .topic-content {
-        line-height: 1.75;
-        font-size: 16px;
-      }
-
-      .subheading {
-        font-size: 24px;
-        font-weight: 500;
-        margin-top: 32px;
-        margin-bottom: 16px;
-        color: var(--md-on-surface);
-      }
-
-      .tag-heading {
-        font-size: 18px;
-        font-weight: 500;
-        margin-top: 24px;
-        margin-bottom: 12px;
-        color: var(--md-primary);
-      }
-
-      .description, .content-line {
-        margin-bottom: 16px;
-        color: var(--md-on-surface);
-      }
-
-      /* Code blocks */
-      .code-block {
-        background: var(--md-code-bg);
-        color: var(--md-code-text);
-        padding: 16px 20px;
-        border-radius: 8px;
-        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-        font-size: 14px;
-        line-height: 1.6;
-        overflow-x: auto;
-        margin: 16px 0;
-        box-shadow: var(--md-shadow);
-      }
-
-      /* Detail blocks */
-      .detail-block {
-        background: var(--md-surface);
-        border-left: 4px solid var(--md-primary);
-        padding: 16px 20px;
-        margin: 16px 0;
-        border-radius: 4px;
-        box-shadow: var(--md-shadow);
-      }
-
-      .detail-title {
-        font-weight: 500;
-        margin-bottom: 8px;
-        color: var(--md-primary);
-      }
-
-      .json-block {
-        background: var(--md-code-bg);
-        color: var(--md-code-text);
-        padding: 12px 16px;
-        border-radius: 6px;
-        font-size: 14px;
-        white-space: pre-wrap;
-        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-      }
-
-      /* Notes blocks in content */
-      .notes-block, .notes-inline {
-        background: var(--md-notes-bg);
-        border-left: 4px solid var(--md-notes-border);
-        padding: 12px 16px;
-        margin: 16px 0;
-        border-radius: 4px;
-      }
-
-      .notes-block h4 {
-        font-size: 16px;
-        margin-bottom: 8px;
-        font-weight: 500;
-      }
-
-      /* Label blocks */
-      .label-block {
-        border-left: 3px solid var(--md-primary);
-        padding: 8px 12px;
-        margin: 12px 0;
-        background: var(--md-surface);
-        border-radius: 4px;
-      }
-
-      .label-title {
-        font-weight: 600;
-        color: var(--md-primary);
-        margin-bottom: 4px;
-      }
-
-      /* Notes panel - removed to expand content to full width */
-
-      /* Empty state */
-      .empty-state {
-        text-align: center;
-        padding: 64px 32px;
-        color: var(--md-on-surface);
-      }
-
-      .empty-state .material-icons {
-        font-size: 64px;
-        color: var(--md-divider);
-        margin-bottom: 16px;
-      }
-
-      .meta {
-        color: #6c757d;
-        font-size: 14px;
-      }
-
-      @media (max-width: 1200px) {
-        .notes-panel {
-          display: none;
-        }
-      }
-
-      @media (max-width: 992px) {
-        .app-layout {
-          flex-direction: column;
-          height: auto;
-        }
-
-        .sidebar {
-          width: 100%;
-          height: auto;
-          max-height: 240px;
-        }
-
-        .content-main {
-          height: auto;
-          min-height: calc(100vh - 304px);
-        }
-
-        .content-wrapper {
-          padding: 20px;
-        }
-
-        .topic-title {
-          font-size: 26px;
-        }
-      }
-
-      @media (max-width: 576px) {
-        .app-header {
-          padding: 0 12px;
-        }
-
-        .topic-title {
-          font-size: 22px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <a href="#content-main" class="skip-link">Skip to content</a>
-    <!-- Header -->
-    <header class="app-header">
-      <div class="app-title">
-        <span class="material-icons">school</span>
-        PyLearn
-      </div>
-      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" aria-pressed="false" id="theme-toggle-btn">
-        <span class="material-icons" id="theme-icon">dark_mode</span>
-      </button>
-    </header>
-
-    <div class="app-layout">
-      <!-- Sidebar -->
-      <aside class="sidebar" aria-label="Topic navigation">
-        <div class="sidebar-search">
-          <input id="topic-filter" type="text" placeholder="Filter topics..." aria-label="Filter topics">
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DocuNotes{% endblock %}
+
+{% block extra_head %}
+<style>
+  :root {
+    --dn-bg: #fafafa;
+    --dn-surface: #ffffff;
+    --dn-border: #e0e0e0;
+    --dn-text: #212121;
+    --dn-muted: #6c757d;
+    --dn-primary: #1976d2;
+    --dn-primary-soft: rgba(25, 118, 210, 0.12);
+  }
+
+  html[data-theme="dark"] {
+    --dn-bg: #121212;
+    --dn-surface: #1e1e1e;
+    --dn-border: #373737;
+    --dn-text: #e0e0e0;
+    --dn-muted: #9aa0a6;
+    --dn-primary: #90caf9;
+    --dn-primary-soft: rgba(144, 202, 249, 0.18);
+  }
+
+  body {
+    background: var(--dn-bg);
+    color: var(--dn-text);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dashboard-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    min-height: calc(100vh - 130px);
+  }
+
+  .dashboard-sidebar,
+  .dashboard-notes {
+    background: var(--dn-surface);
+    border: 1px solid var(--dn-border);
+    overflow-y: auto;
+  }
+
+  .dashboard-sidebar {
+    border-right: 0;
+    padding: 1rem;
+  }
+
+  .dashboard-content {
+    border: 1px solid var(--dn-border);
+    background: var(--dn-surface);
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+
+  .dashboard-notes {
+    border-left: 0;
+    padding: 1rem;
+  }
+
+  .topic-filter {
+    margin-bottom: 0.75rem;
+  }
+
+  .topic-link {
+    display: block;
+    text-decoration: none;
+    color: var(--dn-text);
+    padding: 0.45rem 0.65rem;
+    border-radius: 6px;
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  .topic-link:hover,
+  .topic-link.active {
+    color: var(--dn-primary);
+    background: var(--dn-primary-soft);
+  }
+
+  .topic-section {
+    scroll-margin-top: 20px;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--dn-border);
+    padding-bottom: 1.25rem;
+  }
+
+  .topic-actions a {
+    color: var(--dn-primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .topic-actions a:hover {
+    text-decoration: underline;
+  }
+
+  .meta-text {
+    color: var(--dn-muted);
+    font-size: 0.9rem;
+  }
+
+  .shortcut-list {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .shortcut-list li {
+    margin-bottom: 0.5rem;
+    font-size: 0.92rem;
+  }
+
+  .shortcut-key {
+    display: inline-block;
+    border: 1px solid var(--dn-border);
+    border-radius: 4px;
+    min-width: 34px;
+    text-align: center;
+    margin-right: 0.4rem;
+    padding: 0.05rem 0.35rem;
+  }
+
+  .theme-switch {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1200px) {
+    .dashboard-layout {
+      grid-template-columns: 260px 1fr;
+    }
+
+    .dashboard-notes {
+      display: none;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .dashboard-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .dashboard-sidebar {
+      border-right: 1px solid var(--dn-border);
+      border-bottom: 0;
+      max-height: 240px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Learning Dashboard</h4>
+    <button class="btn btn-outline-secondary btn-sm theme-switch" type="button" id="theme-toggle-btn" aria-pressed="false">
+      Toggle Theme
+    </button>
+  </div>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar" aria-label="Topic navigation">
+      <input id="topic-filter" class="form-control topic-filter" type="text" placeholder="Filter topics..." aria-label="Filter topics">
+      {% for category in categories %}
+        <div class="mb-3">
+          <div class="small text-uppercase fw-semibold mb-2">{{ category.name }}</div>
+          {% for topic in category.topics.all %}
+            <a href="#topic-{{ topic.pk }}" class="topic-link" data-topic-id="{{ topic.pk }}" data-topic-title="{{ topic.title|lower }}">
+              {{ topic.title }}
+            </a>
+          {% empty %}
+            <div class="meta-text">No topics yet.</div>
+          {% endfor %}
         </div>
-        {% for category in categories %}
-          <div class="category-section">
-            <div class="category-title">{{ category.name }}</div>
-            {% if category.topics.exists %}
-              {% for topic in category.topics.all %}
-                <a href="#topic-{{ topic.pk }}" class="topic-link" data-topic-id="{{ topic.pk }}" data-topic-title="{{ topic.title|lower }}">
-                  {{ topic.title }}
-                </a>
-              {% endfor %}
-            {% else %}
-              <div style="padding: 8px 12px; color: var(--md-divider); font-size: 13px;">No topics yet</div>
-            {% endif %}
-          </div>
-        {% endfor %}
-      </aside>
+      {% endfor %}
+    </aside>
 
-      <!-- Main content -->
-      <main class="content-main" id="content-main" aria-label="Main content">
-        <div class="content-wrapper">
-          {% if all_topics %}
-            {% for topic in all_topics %}
-              <section class="topic-section" id="topic-{{ topic.pk }}" data-topic-id="{{ topic.pk }}">
-                <div class="topic-header">
-                  {% if topic.is_first_in_category and 'PY' in topic.category.name|upper and 'NOTE' in topic.category.name|upper %}
-                    <span class="category-label">{{ topic.category.name }}</span>
-                  {% endif %}
-                  <h1 class="topic-title">{{ topic.title }}</h1>
-                </div>
-                <div class="topic-content">
-                  {{ topic.content|safe }}
-                </div>
-              </section>
-            {% endfor %}
-          {% else %}
-            <div class="empty-state">
-              <span class="material-icons">library_books</span>
-              <h2>No topics yet</h2>
-              <p>Import learning data or create a topic in the admin to get started.</p>
+    <main class="dashboard-content" id="content-main" aria-label="Main content">
+      {% if all_topics %}
+        {% for topic in all_topics %}
+          <section class="topic-section" id="topic-{{ topic.pk }}" data-topic-id="{{ topic.pk }}">
+            <h2 class="h4 mb-2">{{ topic.title }}</h2>
+            <div class="topic-actions mb-2">
+              <a href="{% url 'core:topic_detail' topic.pk %}">Open topic workspace →</a>
             </div>
-          {% endif %}
+            <div>{{ topic.content|safe }}</div>
+          </section>
+        {% endfor %}
+      {% else %}
+        <div class="text-center py-5">
+          <h5>No topics yet</h5>
+          <p class="meta-text mb-3">Import learning data or create topics in admin.</p>
+          <a href="{% url 'core:import_documents' %}" class="btn btn-primary btn-sm">Import your first document</a>
         </div>
-      </main>
+      {% endif %}
+    </main>
 
-      <aside class="notes-panel" aria-label="Learning shortcuts and context panel">
-        <h4>Quick Shortcuts</h4>
-        <ul class="shortcut-list">
-          <li><span class="shortcut-key">J</span> Next topic</li>
-          <li><span class="shortcut-key">K</span> Previous topic</li>
-          <li><span class="shortcut-key">/</span> Focus topic filter</li>
-          <li><span class="shortcut-key">D</span> Toggle dark mode</li>
-        </ul>
+    <aside class="dashboard-notes" aria-label="Dashboard helper">
+      <h6>Quick Shortcuts</h6>
+      <ul class="shortcut-list mt-2">
+        <li><span class="shortcut-key">J</span> Next topic</li>
+        <li><span class="shortcut-key">K</span> Previous topic</li>
+        <li><span class="shortcut-key">/</span> Focus topic filter</li>
+        <li><span class="shortcut-key">D</span> Toggle theme</li>
+      </ul>
+      <hr>
+      <h6>Current Topic</h6>
+      <p id="active-topic-meta" class="meta-text mb-0">Scroll to view topic details.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}
 
-        <hr>
-        <h4>Current Topic</h4>
-        <p class="meta" id="active-topic-meta">Scroll to view topic details.</p>
-      </aside>
-    </div>
+{% block extra_scripts %}
+<script>
+  (function () {
+    const html = document.documentElement;
+    const topicFilterInput = document.getElementById('topic-filter');
+    const contentMain = document.getElementById('content-main');
+    const topicLinks = Array.from(document.querySelectorAll('.topic-link'));
+    const topicSections = Array.from(document.querySelectorAll('.topic-section'));
+    const activeTopicMeta = document.getElementById('active-topic-meta');
+    const themeToggleButton = document.getElementById('theme-toggle-btn');
 
-    <script>
-      // Theme toggle
-      function toggleTheme() {
-        const html = document.documentElement;
-        const currentTheme = html.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        html.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
+    function applyTheme(theme) {
+      html.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      if (themeToggleButton) {
+        themeToggleButton.setAttribute('aria-pressed', String(theme === 'dark'));
+      }
+    }
 
-        // Update icon
-        const icon = document.getElementById('theme-icon');
-        icon.textContent = newTheme === 'dark' ? 'light_mode' : 'dark_mode';
-        const themeButton = document.getElementById('theme-toggle-btn');
-        if (themeButton) {
-          themeButton.setAttribute('aria-pressed', String(newTheme === 'dark'));
-        }
+    function toggleTheme() {
+      const current = html.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    applyTheme(savedTheme);
+
+    if (themeToggleButton) {
+      themeToggleButton.addEventListener('click', toggleTheme);
+    }
+
+    function updateActiveLink() {
+      if (!contentMain || !topicSections.length) {
+        return;
       }
 
-      // Load saved theme
-      (function() {
-        const savedTheme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        const icon = document.getElementById('theme-icon');
-        icon.textContent = savedTheme === 'dark' ? 'light_mode' : 'dark_mode';
-        const themeButton = document.getElementById('theme-toggle-btn');
-        if (themeButton) {
-          themeButton.setAttribute('aria-pressed', String(savedTheme === 'dark'));
+      const scrollPosition = contentMain.scrollTop + 80;
+      let currentSection = topicSections[0];
+
+      topicSections.forEach((section) => {
+        if (scrollPosition >= section.offsetTop) {
+          currentSection = section;
         }
-      })();
-
-      // Smooth scroll with active link highlighting
-      const contentMain = document.getElementById('content-main');
-      const sidebar = document.querySelector('.sidebar');
-      const topicLinks = document.querySelectorAll('.topic-link');
-      const topicSections = document.querySelectorAll('.topic-section');
-      const activeTopicMeta = document.getElementById('active-topic-meta');
-
-      // Update active link on scroll
-      function updateActiveLink() {
-        let currentSection = null;
-        const scrollPosition = contentMain.scrollTop + 100;
-
-        topicSections.forEach(section => {
-          const sectionTop = section.offsetTop;
-          const sectionHeight = section.offsetHeight;
-
-          if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-            currentSection = section;
-          }
-        });
-
-        if (currentSection) {
-          const topicId = currentSection.getAttribute('data-topic-id');
-
-          // Update active link
-          let activeLink = null;
-          topicLinks.forEach(link => {
-            if (link.getAttribute('data-topic-id') === topicId) {
-              link.classList.add('active');
-              link.setAttribute('aria-current', 'true');
-              activeLink = link;
-            } else {
-              link.classList.remove('active');
-              link.removeAttribute('aria-current');
-            }
-          });
-
-          if (activeTopicMeta && currentSection) {
-            const heading = currentSection.querySelector('.topic-title');
-            activeTopicMeta.textContent = heading ? heading.textContent : 'Topic selected';
-          }
-
-          // Scroll sidebar to keep active link in view (centered)
-          if (activeLink) {
-            const sidebarHeight = sidebar.clientHeight;
-            const linkTop = activeLink.offsetTop;
-            const linkHeight = activeLink.offsetHeight;
-            const desiredScrollTop = linkTop - (sidebarHeight / 2) + (linkHeight / 2);
-            sidebar.scrollTo({
-              top: desiredScrollTop,
-              behavior: 'smooth'
-            });
-          }
-        }
-      }
-
-      // Smooth scroll on link click
-      topicLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-          e.preventDefault();
-          const targetId = this.getAttribute('href').substring(1);
-          const targetSection = document.getElementById(targetId);
-
-          if (targetSection) {
-            const headerHeight = 64;
-            const targetPosition = targetSection.offsetTop - headerHeight - 16;
-            contentMain.scrollTo({
-              top: targetPosition,
-              behavior: 'smooth'
-            });
-          }
-        });
       });
 
-      // Listen to scroll events
+      const topicId = currentSection.getAttribute('data-topic-id');
+      let activeLink = null;
+
+      topicLinks.forEach((link) => {
+        if (link.getAttribute('data-topic-id') === topicId) {
+          link.classList.add('active');
+          activeLink = link;
+        } else {
+          link.classList.remove('active');
+        }
+      });
+
+      if (activeTopicMeta) {
+        const heading = currentSection.querySelector('h2');
+        activeTopicMeta.textContent = heading ? heading.textContent : 'Topic selected';
+      }
+
+      if (activeLink) {
+        activeLink.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    topicLinks.forEach((link) => {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        const targetId = this.getAttribute('href').slice(1);
+        const target = document.getElementById(targetId);
+        if (target && contentMain) {
+          contentMain.scrollTo({ top: target.offsetTop - 10, behavior: 'smooth' });
+        }
+      });
+    });
+
+    if (topicFilterInput) {
+      topicFilterInput.addEventListener('input', function () {
+        const value = this.value.toLowerCase().trim();
+        topicLinks.forEach((link) => {
+          const title = link.getAttribute('data-topic-title') || '';
+          link.style.display = !value || title.includes(value) ? 'block' : 'none';
+        });
+      });
+    }
+
+    document.addEventListener('keydown', function (event) {
+      const activeElement = document.activeElement;
+      const isTyping = activeElement && (
+        activeElement.tagName === 'INPUT' ||
+        activeElement.tagName === 'TEXTAREA' ||
+        activeElement.isContentEditable
+      );
+
+      if (!isTyping && (event.key === 'd' || event.key === 'D')) {
+        event.preventDefault();
+        toggleTheme();
+        return;
+      }
+
+      if (!isTyping && event.key === '/') {
+        event.preventDefault();
+        if (topicFilterInput) {
+          topicFilterInput.focus();
+        }
+        return;
+      }
+
+      if (isTyping || !contentMain || !topicSections.length) {
+        return;
+      }
+
+      const scrollPosition = contentMain.scrollTop + 80;
+      let currentIndex = topicSections.findIndex((section) => {
+        const top = section.offsetTop;
+        const bottom = top + section.offsetHeight;
+        return scrollPosition >= top && scrollPosition < bottom;
+      });
+
+      if (currentIndex < 0) {
+        currentIndex = 0;
+      }
+
+      if (event.key === 'j' || event.key === 'J') {
+        event.preventDefault();
+        const next = topicSections[Math.min(currentIndex + 1, topicSections.length - 1)];
+        if (next) {
+          contentMain.scrollTo({ top: next.offsetTop - 10, behavior: 'smooth' });
+        }
+      }
+
+      if (event.key === 'k' || event.key === 'K') {
+        event.preventDefault();
+        const prev = topicSections[Math.max(currentIndex - 1, 0)];
+        if (prev) {
+          contentMain.scrollTo({ top: prev.offsetTop - 10, behavior: 'smooth' });
+        }
+      }
+    });
+
+    if (contentMain) {
       contentMain.addEventListener('scroll', updateActiveLink);
+    }
 
-      // Topic filter
-      const topicFilterInput = document.getElementById('topic-filter');
-      if (topicFilterInput) {
-        topicFilterInput.addEventListener('input', function () {
-          const value = this.value.toLowerCase().trim();
-          topicLinks.forEach(link => {
-            const title = link.getAttribute('data-topic-title') || '';
-            link.style.display = !value || title.includes(value) ? 'block' : 'none';
-          });
-        });
-      }
-
-      // Keyboard shortcuts
-      document.addEventListener('keydown', function (event) {
-        const activeElement = document.activeElement;
-        const isTyping = activeElement && (
-          activeElement.tagName === 'INPUT' ||
-          activeElement.tagName === 'TEXTAREA' ||
-          activeElement.isContentEditable
-        );
-
-        if (!isTyping && (event.key === 'd' || event.key === 'D')) {
-          event.preventDefault();
-          toggleTheme();
-          return;
-        }
-
-        if (!isTyping && event.key === '/') {
-          event.preventDefault();
-          if (topicFilterInput) {
-            topicFilterInput.focus();
-          }
-          return;
-        }
-
-        if (isTyping) {
-          return;
-        }
-
-        const visibleSections = Array.from(topicSections);
-        const scrollPosition = contentMain.scrollTop + 100;
-        let currentIndex = visibleSections.findIndex((section) => {
-          const top = section.offsetTop;
-          const bottom = top + section.offsetHeight;
-          return scrollPosition >= top && scrollPosition < bottom;
-        });
-
-        if (currentIndex < 0) {
-          currentIndex = 0;
-        }
-
-        if (event.key === 'j' || event.key === 'J') {
-          event.preventDefault();
-          const nextIndex = Math.min(currentIndex + 1, visibleSections.length - 1);
-          const targetSection = visibleSections[nextIndex];
-          if (targetSection) {
-            contentMain.scrollTo({ top: targetSection.offsetTop - 80, behavior: 'smooth' });
-          }
-        }
-
-        if (event.key === 'k' || event.key === 'K') {
-          event.preventDefault();
-          const prevIndex = Math.max(currentIndex - 1, 0);
-          const targetSection = visibleSections[prevIndex];
-          if (targetSection) {
-            contentMain.scrollTo({ top: targetSection.offsetTop - 80, behavior: 'smooth' });
-          }
-        }
-      });
-
-      // Initial update
-      updateActiveLink();
-    </script>
-  </body>
-</html>
+    updateActiveLink();
+  })();
+</script>
+{% endblock %}

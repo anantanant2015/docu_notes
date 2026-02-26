@@ -132,7 +132,15 @@ class AIService:
                         if isinstance(message, dict) and message.get("content"):
                             return str(message["content"]).strip()
             return None
-        except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError):
+        except (
+            HTTPError,
+            URLError,
+            TimeoutError,
+            ValueError,
+            json.JSONDecodeError,
+            ConnectionError,
+            OSError,
+        ):
             return None
 
     def _generate_with_openai(self, prompt: str) -> str | None:

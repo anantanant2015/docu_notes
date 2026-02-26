@@ -401,6 +401,8 @@ def search_view(request):
                     results.append(
                         {
                             "kind": "topic",
+                            "topic_id": topic.id,
+                            "note_id": None,
                             "title": topic.title,
                             "category": topic.category.name,
                             "score": score,
@@ -416,6 +418,8 @@ def search_view(request):
                     results.append(
                         {
                             "kind": "note",
+                            "topic_id": note.topic_id,
+                            "note_id": note.id,
                             "title": note.title,
                             "category": note.topic.category.name,
                             "score": score,
@@ -436,6 +440,8 @@ def search_view(request):
                 results.append(
                     {
                         "kind": "topic",
+                        "topic_id": topic.id,
+                        "note_id": None,
                         "title": topic.title,
                         "category": topic.category.name,
                         "score": 1,
@@ -447,6 +453,8 @@ def search_view(request):
                 results.append(
                     {
                         "kind": "note",
+                        "topic_id": note.topic_id,
+                        "note_id": note.id,
                         "title": note.title,
                         "category": note.topic.category.name,
                         "score": 1,

@@ -618,6 +618,24 @@ UserProgress
 - [x] Update README runbook with Selenium and TinyLlama + Docker instructions
 - [x] Add troubleshooting guide for browser driver, containers, and local LLM issues
 
+### Phase 10: End-User Flow Hardening (In Progress)
+**Goal**: Close user journey gaps discovered in product/UX review so key actions remain discoverable and executable from every primary screen.
+
+#### 10.1 Product + UX Flow Gap Notes
+- [x] Gap identified: Authenticated dashboard (`/`) lacked primary navigation/actions (import/search/collaboration/profile/logout), creating dead-end behavior.
+- [x] Gap identified: Search results were informative but not actionable (no direct way to open matching topic/note context).
+- [x] Gap identified: Success/error feedback was inconsistent across pages, reducing confidence that user actions completed.
+
+#### 10.2 Implemented Fixes
+- [x] Added persistent dashboard action controls for import, collections, search, collaboration, profile, logout, and theme toggle.
+- [x] Added direct action links from search results to topic detail/note context.
+- [x] Added global message rendering in base layout to consistently surface action outcomes.
+
+#### 10.3 Remaining Validation
+- [ ] Run full Selenium demo suite against local setup and dockerized stack.
+- [ ] Capture product-owner sign-off on updated primary journey.
+- [ ] Capture UX sign-off on discoverability/accessibility of new action entry points.
+
 ## 🚀 Deployment
 
 ### Using Docker
