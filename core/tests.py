@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from core.models import ImportedDocument, Topic, Category, Note
+from core.models import DocumentCollection
 from core.parsers import (
 	ParserFactory,
 	TextDocumentParser,
@@ -172,3 +173,44 @@ class NoteFeaturesTests(TestCase):
 		notes = list(response.context["notes"])
 		self.assertEqual(len(notes), 1)
 		self.assertEqual(notes[0].title, "Python Tip")
+
+
+class DocumentCollectionsTests(TestCase):
+	def setUp(self):
+		self.user = User.objects.create_user(
+			username="collector",
+			email="collector@example.com",
+			password="StrongPass123!",
+		)
+		self.client.login(username="collector", password="StrongPass123!")
+
+	def test_collections_page_shows_my_and_default_collections(self):
+		DocumentCollection.objects.create(
+			user=self.user,
+			name="My Personal Docs",
+			is_default=False,
+		)
+		DocumentCollection.objects.create(
+			user=None,
+			name="Default Python Notes",
+			is_default=True,
+		)
+
+		response = self.client.get(reverse("core:collections"))
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, "My Personal Docs")
+		self.assertContains(response, "Default Python Notes")
+
+	def test_create_and_delete_collection(self):
+		create_response = self.client.post(
+			reverse("core:create_collection"),
+			{"name": "Algorithms", "description": "Algo notes"},
+		)
+		self.assertRedirects(create_response, reverse("core:collections"))
+
+		collection = DocumentCollection.objects.get(user=self.user, name="Algorithms")
+		delete_response = self.client.post(
+			reverse("core:delete_collection", kwargs={"collection_id": collection.id})
+		)
+		self.assertRedirects(delete_response, reverse("core:collections"))
+		self.assertFalse(DocumentCollection.objects.filter(id=collection.id).exists())

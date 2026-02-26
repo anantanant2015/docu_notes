@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Collections - DocuNotes{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Document Collections</h3>
+        <a href="{% url 'core:import_documents' %}" class="btn btn-primary">Import Documents</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <strong>Create Collection</strong>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{% url 'core:create_collection' %}">
+                {% csrf_token %}
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" name="name" placeholder="Collection name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" name="description" placeholder="Description (optional)">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-success">Create</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <strong>My Imports</strong>
+                </div>
+                <div class="card-body">
+                    {% if my_collections %}
+                        <div class="list-group">
+                            {% for collection in my_collections %}
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ collection.name }}</h6>
+                                        <p class="small text-muted mb-1">{{ collection.description|default:"No description" }}</p>
+                                        <span class="badge bg-secondary">{{ collection.documents.count }} document(s)</span>
+                                    </div>
+                                    <form method="post" action="{% url 'core:delete_collection' collection.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No personal collections yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <strong>Default Imports</strong>
+                </div>
+                <div class="card-body">
+                    {% if default_collections %}
+                        <div class="list-group">
+                            {% for collection in default_collections %}
+                                <div class="list-group-item">
+                                    <h6 class="mb-1">{{ collection.name }}</h6>
+                                    <p class="small text-muted mb-1">{{ collection.description|default:"No description" }}</p>
+                                    <span class="badge bg-info text-dark">{{ collection.documents.count }} document(s)</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No default collections available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

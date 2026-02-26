@@ -284,6 +284,70 @@ def import_documents_view(request):
     )
 
 
+@login_required
+def collections_view(request):
+    """Display user collections and system default collections."""
+    my_collections = (
+        DocumentCollection.objects.filter(user=request.user, is_default=False)
+        .prefetch_related("documents")
+        .order_by("name")
+    )
+    default_collections = (
+        DocumentCollection.objects.filter(is_default=True, user__isnull=True)
+        .prefetch_related("documents")
+        .order_by("name")
+    )
+
+    return render(
+        request,
+        "core/collections.html",
+        {
+            "my_collections": my_collections,
+            "default_collections": default_collections,
+        },
+    )
+
+
+@login_required
+@require_http_methods(["POST"])
+def create_collection_view(request):
+    """Create a user-owned document collection."""
+    name = request.POST.get("name", "").strip()
+    description = request.POST.get("description", "").strip()
+
+    if not name:
+        messages.error(request, "Collection name is required.")
+        return redirect("core:collections")
+
+    collection, created = DocumentCollection.objects.get_or_create(
+        user=request.user,
+        name=name,
+        defaults={"description": description},
+    )
+
+    if created:
+        messages.success(request, "Collection created successfully.")
+    else:
+        if description and collection.description != description:
+            collection.description = description
+            collection.save(update_fields=["description", "updated_at"])
+        messages.info(request, "Collection already exists. Updated its description.")
+
+    return redirect("core:collections")
+
+
+@login_required
+@require_http_methods(["POST"])
+def delete_collection_view(request, collection_id):
+    """Delete a user-owned collection."""
+    collection = get_object_or_404(
+        DocumentCollection, pk=collection_id, user=request.user, is_default=False
+    )
+    collection.delete()
+    messages.info(request, "Collection deleted.")
+    return redirect("core:collections")
+
+
 def execute_code(request):
     """Execute Python code safely with time and memory limits and return output."""
     import json
