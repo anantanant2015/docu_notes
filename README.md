@@ -765,6 +765,12 @@ RUN_SELENIUM_DEMO=1 SELENIUM_HEADLESS=0 SELENIUM_BROWSER=chrome SELENIUM_DEMO_ST
 # Dedicated full-feature showcase suite in separate directory
 RUN_SELENIUM_DEMO=1 SELENIUM_HEADLESS=0 SELENIUM_BROWSER=chrome SELENIUM_DEMO_STEP_DELAY=1.2 python manage.py test tests.ui_demo -v 2
 
+# One-command visible demo launcher (defaults to tests.ui_demo)
+bash scripts/run_visible_demo.sh
+
+# Optional: run existing ui_automation suite via launcher
+bash scripts/run_visible_demo.sh tests.ui_automation
+
 # Run both selenium suites (useful for CI/nightly)
 RUN_SELENIUM_DEMO=1 python manage.py test tests.ui_automation tests.ui_demo -v 2
 
