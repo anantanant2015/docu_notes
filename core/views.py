@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, JsonResponse
@@ -6,6 +7,7 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.files.storage import default_storage
+from django.core.cache import cache
 from django.utils import timezone
 from django.db.models import Q, Max
 from django.urls import reverse
@@ -13,7 +15,17 @@ from django.urls import reverse
 from .models import Category, Topic, UserProgress
 from .models import DocumentCollection, ImportedDocument, Note
 from .parsers import ParserFactory
+from .ai_service import AIService
 from .forms import NoteForm
+
+
+def _rate_limit_exceeded(user_id: int, action: str, limit: int = 20, window: int = 60) -> bool:
+    key = f"ai-rate:{user_id}:{action}"
+    current = cache.get(key, 0)
+    if current >= limit:
+        return True
+    cache.set(key, current + 1, timeout=window)
+    return False
 
 
 def index(request):
@@ -350,7 +362,6 @@ def delete_collection_view(request, collection_id):
 
 def execute_code(request):
     """Execute Python code safely with time and memory limits and return output."""
-    import json
     import subprocess
     import resource
 
@@ -503,3 +514,77 @@ def submit_quiz(request, pk):
         return render(request, "core/partials/quiz_result.html", context)
 
     return render(request, "core/quiz_result.html", context)
+
+
+@login_required
+@require_http_methods(["POST"])
+def ai_summarize_notes_view(request):
+    """Summarize selected notes via AI service."""
+    if _rate_limit_exceeded(request.user.id, "summarize"):
+        return JsonResponse({"error": "rate_limited"}, status=429)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except Exception:
+        return JsonResponse({"error": "invalid_json"}, status=400)
+
+    note_ids = payload.get("note_ids", [])
+    length = payload.get("length", "medium")
+
+    notes = []
+    if note_ids:
+        notes = list(
+            Note.objects.filter(user=request.user, id__in=note_ids).values_list(
+                "content", flat=True
+            )
+        )
+    else:
+        raw_notes = payload.get("notes", [])
+        if isinstance(raw_notes, list):
+            notes = [str(item) for item in raw_notes]
+
+    result = AIService().summarize_notes(notes, length=length)
+    return JsonResponse({"summary": result.text, "provider": result.provider})
+
+
+@login_required
+@require_http_methods(["POST"])
+def ai_explain_content_view(request):
+    """Explain content with configurable depth via AI service."""
+    if _rate_limit_exceeded(request.user.id, "explain"):
+        return JsonResponse({"error": "rate_limited"}, status=429)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except Exception:
+        return JsonResponse({"error": "invalid_json"}, status=400)
+
+    content = str(payload.get("content", ""))
+    level = payload.get("level", "beginner")
+
+    result = AIService().explain_content(content, level=level)
+    return JsonResponse({"explanation": result.text, "provider": result.provider})
+
+
+@login_required
+@require_http_methods(["POST"])
+def ai_generate_qa_view(request):
+    """Generate question/answer pairs from topic content or supplied text."""
+    if _rate_limit_exceeded(request.user.id, "qa"):
+        return JsonResponse({"error": "rate_limited"}, status=429)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except Exception:
+        return JsonResponse({"error": "invalid_json"}, status=400)
+
+    count = int(payload.get("count", 5) or 5)
+    topic_id = payload.get("topic_id")
+    source_content = str(payload.get("content", "")).strip()
+
+    if topic_id and not source_content:
+        topic = get_object_or_404(Topic, pk=topic_id)
+        source_content = topic.content
+
+    result = AIService().generate_qa(source_content, count=count)
+    return JsonResponse({"qa": result.text, "provider": result.provider})

@@ -1,5 +1,6 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import json
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -214,3 +215,73 @@ class DocumentCollectionsTests(TestCase):
 		)
 		self.assertRedirects(delete_response, reverse("core:collections"))
 		self.assertFalse(DocumentCollection.objects.filter(id=collection.id).exists())
+
+
+class AIIntegrationTests(TestCase):
+	def setUp(self):
+		self.user = User.objects.create_user(
+			username="aiuser",
+			email="aiuser@example.com",
+			password="StrongPass123!",
+		)
+		self.client.login(username="aiuser", password="StrongPass123!")
+		self.category = Category.add_root(name="AI Topic Category")
+		self.topic = Topic.objects.create(
+			category=self.category,
+			title="AI Topic",
+			content="Python supports functions, classes, and modules.",
+		)
+		self.note = Note.objects.create(
+			topic=self.topic,
+			user=self.user,
+			title="AI Note",
+			content="Decorators wrap functions and extend behavior.",
+			note_type="text",
+		)
+
+	def test_ai_summarize_endpoint(self):
+		response = self.client.post(
+			reverse("core:ai_summarize_notes"),
+			data=json.dumps({"note_ids": [self.note.id], "length": "short"}),
+			content_type="application/json",
+		)
+		self.assertEqual(response.status_code, 200)
+		payload = response.json()
+		self.assertIn("summary", payload)
+		self.assertIn("provider", payload)
+
+	def test_ai_explain_endpoint(self):
+		response = self.client.post(
+			reverse("core:ai_explain_content"),
+			data=json.dumps(
+				{
+					"content": "A decorator is a callable that wraps another callable.",
+					"level": "beginner",
+				}
+			),
+			content_type="application/json",
+		)
+		self.assertEqual(response.status_code, 200)
+		payload = response.json()
+		self.assertIn("explanation", payload)
+
+	def test_ai_qa_endpoint(self):
+		response = self.client.post(
+			reverse("core:ai_generate_qa"),
+			data=json.dumps({"topic_id": self.topic.id, "count": 3}),
+			content_type="application/json",
+		)
+		self.assertEqual(response.status_code, 200)
+		payload = response.json()
+		self.assertIn("qa", payload)
+
+	def test_ai_rate_limit(self):
+		url = reverse("core:ai_explain_content")
+		payload = json.dumps({"content": "x", "level": "beginner"})
+
+		last_status = 200
+		for _ in range(21):
+			response = self.client.post(url, data=payload, content_type="application/json")
+			last_status = response.status_code
+
+		self.assertEqual(last_status, 429)

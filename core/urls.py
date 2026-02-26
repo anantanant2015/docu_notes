@@ -17,4 +17,7 @@ urlpatterns = [
     path("topic/<int:pk>/quiz/submit/", views.submit_quiz, name="submit_quiz"),
     path("partials/sidebar/", views.sidebar_partial, name="sidebar_partial"),
     path("api/execute/", views.execute_code, name="execute_code"),
+    path("api/ai/summarize/", views.ai_summarize_notes_view, name="ai_summarize_notes"),
+    path("api/ai/explain/", views.ai_explain_content_view, name="ai_explain_content"),
+    path("api/ai/qa/", views.ai_generate_qa_view, name="ai_generate_qa"),
 ]
