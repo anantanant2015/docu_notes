@@ -730,6 +730,9 @@ RUN_SELENIUM_DEMO=1 python manage.py test tests.ui_automation -v 2
 ```bash
 # Run with Firefox alternative
 RUN_SELENIUM_DEMO=1 SELENIUM_BROWSER=firefox python manage.py test tests.ui_automation -v 2
+
+# If playback is too fast, increase delay (seconds between actions)
+RUN_SELENIUM_DEMO=1 SELENIUM_HEADLESS=0 SELENIUM_DEMO_STEP_DELAY=1.5 python manage.py test tests.ui_demo -v 2
 ```
 
 ## 🧪 Testing
@@ -755,6 +758,15 @@ RUN_SELENIUM_DEMO=1 python manage.py test tests.ui_automation -v 2
 
 # Optional: run with Firefox in headed mode
 RUN_SELENIUM_DEMO=1 SELENIUM_BROWSER=firefox SELENIUM_HEADLESS=0 python manage.py test tests.ui_automation -v 2
+
+# Slow-motion visible playback for live demo
+RUN_SELENIUM_DEMO=1 SELENIUM_HEADLESS=0 SELENIUM_BROWSER=chrome SELENIUM_DEMO_STEP_DELAY=1.2 python manage.py test tests.ui_automation -v 2
+
+# Dedicated full-feature showcase suite in separate directory
+RUN_SELENIUM_DEMO=1 SELENIUM_HEADLESS=0 SELENIUM_BROWSER=chrome SELENIUM_DEMO_STEP_DELAY=1.2 python manage.py test tests.ui_demo -v 2
+
+# Run both selenium suites (useful for CI/nightly)
+RUN_SELENIUM_DEMO=1 python manage.py test tests.ui_automation tests.ui_demo -v 2
 
 # Run full dockerized demo stack (web + db + tiny-llm + seeded data)
 bash scripts/run_demo_stack.sh

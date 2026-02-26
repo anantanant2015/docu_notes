@@ -1,4 +1,5 @@
 import os
+import time
 from datetime import datetime
 from pathlib import Path
 import unittest
@@ -16,6 +17,9 @@ from selenium.webdriver.support.ui import WebDriverWait
 class SeleniumDemoBase(LiveServerTestCase):
     driver = None
     wait_seconds = 20
+    headless = True
+    step_delay = 0.0
+    verbose_steps = False
 
     @classmethod
     def setUpClass(cls):
@@ -25,6 +29,14 @@ class SeleniumDemoBase(LiveServerTestCase):
             )
 
         super().setUpClass()
+        cls.headless = os.getenv("SELENIUM_HEADLESS", "1").lower() in {"1", "true", "yes"}
+        default_delay = "0" if cls.headless else "0.8"
+        cls.step_delay = float(os.getenv("SELENIUM_DEMO_STEP_DELAY", default_delay))
+        cls.verbose_steps = os.getenv("SELENIUM_VERBOSE_STEPS", "1").lower() in {
+            "1",
+            "true",
+            "yes",
+        }
         cls.artifacts_dir = cls._init_artifacts_dir()
         cls.driver = cls._build_driver()
         cls.driver.set_window_size(1440, 960)
@@ -73,7 +85,10 @@ class SeleniumDemoBase(LiveServerTestCase):
             raise unittest.SkipTest(f"Chrome driver unavailable: {exc}")
 
     def visit(self, path: str):
+        if self.verbose_steps:
+            print(f"[demo] visit {path}")
         self.driver.get(f"{self.live_server_url}{path}")
+        self._pace()
 
     def wait_visible(self, by: By, selector: str, timeout: int | None = None):
         return WebDriverWait(self.driver, timeout or self.wait_seconds).until(
@@ -88,6 +103,7 @@ class SeleniumDemoBase(LiveServerTestCase):
     def click(self, by: By, selector: str):
         element = self.wait_clickable(by, selector)
         element.click()
+        self._pace()
         return element
 
     def fill(self, by: By, selector: str, value: str, clear: bool = True):
@@ -95,9 +111,20 @@ class SeleniumDemoBase(LiveServerTestCase):
         if clear:
             element.clear()
         element.send_keys(value)
+        self._pace()
         return element
 
+    def _pace(self):
+        if self.step_delay > 0:
+            time.sleep(self.step_delay)
+
+    def demo_step(self, label: str):
+        if self.verbose_steps:
+            print(f"\n[demo] {label}")
+        self._pace()
+
     def login(self, username: str = "demo_user", password: str = "DemoPass123!"):
+        self.demo_step(f"Login as {username}")
         self.visit("/users/login/")
         self.fill(By.NAME, "username", username)
         self.fill(By.NAME, "password", password)
@@ -109,6 +136,15 @@ class SeleniumDemoBase(LiveServerTestCase):
         except TimeoutException:
             self.screenshot("login_failure")
             raise AssertionError("Login did not complete successfully for demo user")
+
+    def logout(self):
+        self.demo_step("Logout current user")
+        self.visit("/")
+        self.click(By.ID, "userDropdown")
+        self.click(By.XPATH, "//button[contains(normalize-space(.), 'Logout')]")
+        WebDriverWait(self.driver, self.wait_seconds).until(
+            lambda driver: "/users/login/" in driver.current_url
+        )
 
     def screenshot(self, name: str):
         safe_name = name.replace(" ", "_").lower()

@@ -25,6 +25,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         User = get_user_model()
 
         # 1) Register flow (email verification screen)
+        self.demo_step("Register a new user")
         self.visit("/users/register/")
         self.fill(By.NAME, "username", "demo_new_user")
         self.fill(By.NAME, "email", "demo_new_user@example.com")
@@ -39,6 +40,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         self.assertTrue(User.objects.filter(username="demo_new_user").exists())
 
         # 2) Login + profile management
+        self.demo_step("Login and update profile")
         self.login("demo_user", "DemoPass123!")
         self.visit("/users/profile/")
         self.wait_text("Edit Profile")
@@ -52,6 +54,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         self.screenshot("02_profile_update")
 
         # 3) Import documents using required demo PDF
+        self.demo_step("Import demo PDF")
         self.visit("/imports/")
         self.fill(By.NAME, "collection_name", "[DEMO] UI Upload Collection")
         upload_input = self.wait_visible(By.ID, "documents")
@@ -70,12 +73,13 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         self.assertTrue(ImportedDocument.objects.filter(title__icontains="Python Succinctly").exists())
 
         # 4) Notes CRUD + filter/search + threaded reply
+        self.demo_step("Create, update, filter, reply, and delete note")
         topic = Topic.objects.order_by("created_at").first()
         self.assertIsNotNone(topic)
         self.visit(f"/topic/{topic.id}/")
 
         self.fill(By.NAME, "title", "[DEMO] Selenium Note")
-        self.fill(By.NAME, "content", "This note was added by Selenium demo playback.")
+        self.fill(By.CSS_SELECTOR, "textarea[name='content']", "This note was added by Selenium demo playback.")
         self.click(By.XPATH, "//button[contains(normalize-space(.), 'Add Note')]")
         self.wait_text("Note added successfully")
         self.screenshot("04_note_created")
@@ -85,7 +89,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
 
         self.visit(f"/topic/{topic.id}/?edit_note={note.id}#notes")
         self.fill(By.NAME, "title", "[DEMO] Selenium Note Updated")
-        self.fill(By.NAME, "content", "This note was updated by Selenium demo playback.")
+        self.fill(By.CSS_SELECTOR, "textarea[name='content']", "This note was updated by Selenium demo playback.")
         self.click(By.XPATH, "//button[contains(normalize-space(.), 'Update Note')]")
         self.wait_text("Note updated successfully")
         self.screenshot("05_note_updated")
@@ -106,6 +110,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         self.wait_text("Note deleted")
 
         # 5) Collections (my/default + create/delete)
+        self.demo_step("Create and delete collection")
         self.visit("/collections/")
         self.fill(By.NAME, "name", "[DEMO] Temp Selenium Collection")
         self.fill(By.NAME, "description", "temporary collection from selenium")
@@ -118,6 +123,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         self.wait_text("Collection deleted")
 
         # 6) AI API flows (summarize/explain/qa)
+        self.demo_step("Run AI summarize/explain/qa endpoints")
         self.visit("/search/")
         explain_result = self.fetch_json(
             f"{self.live_server_url}/api/ai/explain/",
@@ -142,6 +148,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         self.screenshot("08_ai_api_calls")
 
         # 7) Search & discovery (full text + semantic + highlight)
+        self.demo_step("Run full-text and semantic search")
         self.visit("/search/?q=python&mode=fulltext")
         self.wait_text("Search Results")
         self.assertGreater(len(self.driver.find_elements(By.TAG_NAME, "mark")), 0)
@@ -151,6 +158,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         self.screenshot("09_search_discovery")
 
         # 8) Collaboration (share + visibility)
+        self.demo_step("Toggle visibility and share document")
         self.visit("/collaboration/")
         self.click(By.XPATH, "//button[contains(normalize-space(.), 'Toggle Public/Private')]")
         self.wait_text("is now")
@@ -163,6 +171,7 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         self.screenshot("10_collaboration")
 
         # 9) UX features: dark mode + keyboard shortcuts
+        self.demo_step("Verify theme toggle and keyboard shortcut")
         self.visit("/")
         html = self.driver.find_element(By.TAG_NAME, "html")
         before_theme = html.get_attribute("data-theme")
