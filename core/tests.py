@@ -1,15 +1,18 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+from unittest.mock import patch, MagicMock
+from urllib.error import URLError
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from core.models import ImportedDocument, Topic, Category, Note
 from core.models import DocumentCollection
 from core.models import DocumentShare
+from core.ai_service import AIService
 from core.parsers import (
 	ParserFactory,
 	TextDocumentParser,
@@ -396,3 +399,27 @@ class CollaborationTests(TestCase):
 		response = self.client.get(reverse("core:topic_detail", kwargs={"pk": topic.id}))
 		self.assertEqual(response.status_code, 200)
 		self.assertContains(response, "Shared Note")
+
+
+class TinyLlamaProviderTests(TestCase):
+	@override_settings(AI_PROVIDER="tinyllama", TINYLLAMA_ENDPOINT="http://tiny-llm:8080/completion")
+	@patch("core.ai_service.urllib_request.urlopen")
+	def test_tinyllama_provider_returns_content(self, mock_urlopen):
+		mock_response = MagicMock()
+		mock_response.read.return_value = json.dumps({"content": "Tiny response"}).encode("utf-8")
+		mock_context = MagicMock()
+		mock_context.__enter__.return_value = mock_response
+		mock_context.__exit__.return_value = False
+		mock_urlopen.return_value = mock_context
+
+		result = AIService().explain_content("Explain Python", level="beginner")
+		self.assertEqual(result.provider, "tinyllama")
+		self.assertIn("Tiny response", result.text)
+
+	@override_settings(AI_PROVIDER="tinyllama", TINYLLAMA_ENDPOINT="http://tiny-llm:8080/completion")
+	@patch("core.ai_service.urllib_request.urlopen")
+	def test_tinyllama_provider_falls_back_on_error(self, mock_urlopen):
+		mock_urlopen.side_effect = URLError("connection failure")
+		result = AIService().summarize_notes(["alpha", "beta"], length="short")
+		self.assertEqual(result.provider, "local-fallback")
+		self.assertIn("Summary", result.text)

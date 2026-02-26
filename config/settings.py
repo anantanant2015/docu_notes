@@ -190,5 +190,9 @@ EMAIL_BACKEND = env(
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@docunotes.local")
 
 # AI integration
+AI_PROVIDER = env("AI_PROVIDER", default="auto")
 OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
+TINYLLAMA_ENDPOINT = env("TINYLLAMA_ENDPOINT", default="http://localhost:8080/completion")
+TINYLLAMA_MODEL = env("TINYLLAMA_MODEL", default="")
+TINYLLAMA_TIMEOUT = env.int("TINYLLAMA_TIMEOUT", default=20)

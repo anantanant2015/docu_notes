@@ -7,7 +7,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Iterable
+import json
 import re
+from urllib import request as urllib_request
+from urllib.error import URLError, HTTPError
 
 from django.conf import settings
 
@@ -21,8 +24,14 @@ class AIResult:
 
 class AIService:
     def __init__(self):
+        self.ai_provider = getattr(settings, "AI_PROVIDER", "auto").lower()
         self.openai_api_key = getattr(settings, "OPENAI_API_KEY", "")
         self.anthropic_api_key = getattr(settings, "ANTHROPIC_API_KEY", "")
+        self.tinyllama_endpoint = getattr(
+            settings, "TINYLLAMA_ENDPOINT", "http://localhost:8080/completion"
+        )
+        self.tinyllama_model = getattr(settings, "TINYLLAMA_MODEL", "")
+        self.tinyllama_timeout = int(getattr(settings, "TINYLLAMA_TIMEOUT", 20))
 
     def summarize_notes(self, notes: Iterable[str], length: str = "medium") -> AIResult:
         note_text = "\n\n".join([n.strip() for n in notes if n and n.strip()])
@@ -52,6 +61,29 @@ class AIService:
         return self._generate(prompt, fallback=self._fallback_qa(trimmed, count))
 
     def _generate(self, prompt: str, fallback: str) -> AIResult:
+        if self.ai_provider == "tinyllama":
+            response = self._generate_with_tinyllama(prompt)
+            if response:
+                return AIResult(text=response, provider="tinyllama")
+            return AIResult(text=fallback, provider="local-fallback")
+
+        if self.ai_provider == "openai" and self.openai_api_key:
+            response = self._generate_with_openai(prompt)
+            if response:
+                return AIResult(text=response, provider="openai")
+            return AIResult(text=fallback, provider="local-fallback")
+
+        if self.ai_provider == "anthropic" and self.anthropic_api_key:
+            response = self._generate_with_anthropic(prompt)
+            if response:
+                return AIResult(text=response, provider="anthropic")
+            return AIResult(text=fallback, provider="local-fallback")
+
+        if self.ai_provider == "auto":
+            response = self._generate_with_tinyllama(prompt)
+            if response:
+                return AIResult(text=response, provider="tinyllama")
+
         if self.openai_api_key:
             response = self._generate_with_openai(prompt)
             if response:
@@ -63,6 +95,45 @@ class AIService:
                 return AIResult(text=response, provider="anthropic")
 
         return AIResult(text=fallback, provider="local-fallback")
+
+    def _generate_with_tinyllama(self, prompt: str) -> str | None:
+        payload = {
+            "prompt": prompt,
+            "temperature": 0.3,
+            "n_predict": 600,
+            "stream": False,
+        }
+        if self.tinyllama_model:
+            payload["model"] = self.tinyllama_model
+
+        req = urllib_request.Request(
+            self.tinyllama_endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
+        try:
+            with urllib_request.urlopen(req, timeout=self.tinyllama_timeout) as response:
+                body = response.read().decode("utf-8")
+            data = json.loads(body)
+            if isinstance(data, dict):
+                if data.get("content"):
+                    return str(data["content"]).strip()
+                if data.get("response"):
+                    return str(data["response"]).strip()
+                choices = data.get("choices")
+                if isinstance(choices, list) and choices:
+                    candidate = choices[0]
+                    if isinstance(candidate, dict):
+                        if candidate.get("text"):
+                            return str(candidate["text"]).strip()
+                        message = candidate.get("message")
+                        if isinstance(message, dict) and message.get("content"):
+                            return str(message["content"]).strip()
+            return None
+        except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError):
+            return None
 
     def _generate_with_openai(self, prompt: str) -> str | None:
         try:
