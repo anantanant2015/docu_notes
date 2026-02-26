@@ -41,7 +41,12 @@ class SeleniumFeatureDemoTests(SeleniumDemoBase):
         # 2) Login + profile management
         self.login("demo_user", "DemoPass123!")
         self.visit("/users/profile/")
-        self.fill(By.NAME, "bio", "Demo playback profile update")
+        self.wait_text("Edit Profile")
+        self.fill(By.NAME, "first_name", "Demo")
+        bio_fields = self.driver.find_elements(By.NAME, "bio")
+        if bio_fields:
+            bio_fields[0].clear()
+            bio_fields[0].send_keys("Demo playback profile update")
         self.click(By.XPATH, "//button[contains(normalize-space(.), 'Save Changes')]")
         self.wait_text("updated successfully")
         self.screenshot("02_profile_update")

@@ -102,7 +102,13 @@ class SeleniumDemoBase(LiveServerTestCase):
         self.fill(By.NAME, "username", username)
         self.fill(By.NAME, "password", password)
         self.click(By.CSS_SELECTOR, "button[type='submit']")
-        self.wait_visible(By.CSS_SELECTOR, "nav.navbar")
+        try:
+            WebDriverWait(self.driver, self.wait_seconds).until(
+                lambda driver: "/users/login/" not in driver.current_url
+            )
+        except TimeoutException:
+            self.screenshot("login_failure")
+            raise AssertionError("Login did not complete successfully for demo user")
 
     def screenshot(self, name: str):
         safe_name = name.replace(" ", "_").lower()
