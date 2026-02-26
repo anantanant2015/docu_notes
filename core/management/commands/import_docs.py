@@ -12,10 +12,10 @@ import os
 import csv
 from pathlib import Path
 from django.core.management.base import BaseCommand
-import fitz  # PyMuPDF
 import pandas as pd
 
 from core.models import Category, Topic, Note, Question, Choice
+from core.parsers import ParserFactory
 
 
 class Command(BaseCommand):
@@ -40,6 +40,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        self.parser_factory = ParserFactory()
         source_dir = Path(options["source"])
 
         if not source_dir.exists():
@@ -67,6 +68,12 @@ class Command(BaseCommand):
 
         # Import PDF files
         self.import_pdf_files(source_dir)
+
+        # Import EPUB files
+        self.import_epub_files(source_dir)
+
+        # Import DOCX files
+        self.import_docx_files(source_dir)
 
         # Import text/markdown files
         self.import_text_files(source_dir)
@@ -119,7 +126,8 @@ class Command(BaseCommand):
             self.stdout.write(f"  Processing: {pdf_file.name}")
 
             try:
-                doc = fitz.open(pdf_file)
+                parser = self.parser_factory.get_parser(pdf_file.suffix)
+                sections = parser.parse(pdf_file)
 
                 # Create category from PDF filename
                 category_name = pdf_file.stem.replace("_", " ").title()
@@ -130,39 +138,8 @@ class Command(BaseCommand):
                 status = "(new)" if created else "(existing)"
 
                 topic_count = 0
-                current_section = ""
-                section_content = []
-
-                # Extract text from all pages
-                for page_num, page in enumerate(doc):
-                    text = page.get_text()
-                    lines = text.split("\n")
-
-                    for line in lines:
-                        line = line.strip()
-                        if not line:
-                            continue
-
-                        # Heuristic: lines > 20 chars and < 100 chars might be headers
-                        if 20 < len(line) < 100 and line.isupper():
-                            # Save previous section if exists
-                            if current_section and section_content:
-                                self._save_topic(
-                                    category,
-                                    current_section,
-                                    "\n".join(section_content),
-                                )
-                                topic_count += 1
-                                section_content = []
-                            current_section = line
-                        elif current_section:
-                            section_content.append(line)
-
-                # Save final section
-                if current_section and section_content:
-                    self._save_topic(
-                        category, current_section, "\n".join(section_content)
-                    )
+                for section in sections:
+                    self._save_topic(category, section.title, section.content)
                     topic_count += 1
 
                 self.stdout.write(
@@ -171,11 +148,92 @@ class Command(BaseCommand):
                         f"{topic_count} topics extracted"
                     )
                 )
-                doc.close()
 
             except Exception as e:
                 self.stdout.write(
                     self.style.ERROR(f"  ✗ Error processing {pdf_file.name}: {str(e)}")
+                )
+
+    def import_epub_files(self, source_dir):
+        """Extract text and structure from EPUB files"""
+        epub_files = list(source_dir.glob("*.epub"))
+
+        if not epub_files:
+            self.stdout.write(self.style.WARNING("⚠️  No EPUB files found"))
+            return
+
+        self.stdout.write(self.style.WARNING("\n📘 Processing EPUB files..."))
+
+        for epub_file in epub_files:
+            self.stdout.write(f"  Processing: {epub_file.name}")
+
+            try:
+                parser = self.parser_factory.get_parser(epub_file.suffix)
+                sections = parser.parse(epub_file)
+
+                category_name = epub_file.stem.replace("_", " ").title()
+                category, created = self._get_or_create_root_category(
+                    name=category_name,
+                    description=f"Content extracted from {epub_file.name}",
+                )
+                status = "(new)" if created else "(existing)"
+
+                topic_count = 0
+                for section in sections:
+                    self._save_topic(category, section.title, section.content)
+                    topic_count += 1
+
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"  ✓ {epub_file.name} {status}: "
+                        f"{topic_count} topics extracted"
+                    )
+                )
+
+            except Exception as e:
+                self.stdout.write(
+                    self.style.ERROR(f"  ✗ Error processing {epub_file.name}: {str(e)}")
+                )
+
+    def import_docx_files(self, source_dir):
+        """Extract text and structure from DOCX files"""
+        docx_files = list(source_dir.glob("*.docx"))
+
+        if not docx_files:
+            self.stdout.write(self.style.WARNING("⚠️  No DOCX files found"))
+            return
+
+        self.stdout.write(self.style.WARNING("\n📙 Processing DOCX files..."))
+
+        for docx_file in docx_files:
+            self.stdout.write(f"  Processing: {docx_file.name}")
+
+            try:
+                parser = self.parser_factory.get_parser(docx_file.suffix)
+                sections = parser.parse(docx_file)
+
+                category_name = docx_file.stem.replace("_", " ").title()
+                category, created = self._get_or_create_root_category(
+                    name=category_name,
+                    description=f"Content extracted from {docx_file.name}",
+                )
+                status = "(new)" if created else "(existing)"
+
+                topic_count = 0
+                for section in sections:
+                    self._save_topic(category, section.title, section.content)
+                    topic_count += 1
+
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"  ✓ {docx_file.name} {status}: "
+                        f"{topic_count} topics extracted"
+                    )
+                )
+
+            except Exception as e:
+                self.stdout.write(
+                    self.style.ERROR(f"  ✗ Error processing {docx_file.name}: {str(e)}")
                 )
 
     def import_text_files(self, source_dir):
@@ -192,8 +250,8 @@ class Command(BaseCommand):
             self.stdout.write(f"  Processing: {text_file.name}")
 
             try:
-                with open(text_file, "r", encoding="utf-8") as f:
-                    content = f.read()
+                parser = self.parser_factory.get_parser(text_file.suffix)
+                sections = parser.parse(text_file)
 
                 # Create category from filename
                 category_name = text_file.stem.replace("_", " ").title()
@@ -202,18 +260,12 @@ class Command(BaseCommand):
                 )
                 status = "(new)" if created else "(existing)"
 
-                # Split content into topics by double newlines
-                sections = content.split("\n\n")
                 topic_count = 0
 
                 for section in sections[:50]:  # Limit to 50 topics per file
-                    if section.strip():
-                        lines = section.split("\n")
-                        title = lines[0][:100]  # First line as title
-
-                        if len(title) > 3:  # Only if title is meaningful
-                            self._save_topic(category, title, section)
-                            topic_count += 1
+                    if len(section.title) > 3:
+                        self._save_topic(category, section.title, section.content)
+                        topic_count += 1
 
                 self.stdout.write(
                     self.style.SUCCESS(

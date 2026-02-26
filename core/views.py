@@ -1,8 +1,16 @@
-from django.shortcuts import render, get_object_or_404
+from pathlib import Path
+
+from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.core.files.storage import default_storage
+from django.utils import timezone
+
 from .models import Category, Topic, UserProgress
+from .models import DocumentCollection, ImportedDocument
+from .parsers import ParserFactory
 
 
 def index(request):
@@ -55,6 +63,131 @@ def sidebar_partial(request):
     """Return the sidebar partial (useful for HTMX swaps)."""
     categories = Category.get_root_nodes().order_by("name")
     return render(request, "core/partials/sidebar.html", {"categories": categories})
+
+
+@login_required
+def import_documents_view(request):
+    """Upload documents and import their parsed content into topics."""
+    parser_factory = ParserFactory()
+    imported_documents = ImportedDocument.objects.filter(user=request.user).order_by(
+        "-created_at"
+    )[:20]
+
+    if request.method == "POST":
+        uploaded_files = request.FILES.getlist("documents")
+        collection_name = (
+            request.POST.get("collection_name", "My Imports").strip() or "My Imports"
+        )
+
+        if not uploaded_files:
+            messages.error(request, "Please choose at least one document to upload.")
+            return redirect("core:import_documents")
+
+        collection, _ = DocumentCollection.objects.get_or_create(
+            user=request.user,
+            name=collection_name,
+            defaults={"description": f"Imported by {request.user.username}"},
+        )
+
+        success_count = 0
+        fail_count = 0
+
+        for uploaded_file in uploaded_files:
+            extension = Path(uploaded_file.name).suffix.lower()
+            file_type = extension.lstrip(".")
+
+            if file_type == "md":
+                file_type = "txt"
+
+            if file_type not in {"pdf", "epub", "docx", "txt", "xlsx"}:
+                fail_count += 1
+                messages.warning(
+                    request,
+                    f"Skipped unsupported file type: {uploaded_file.name}",
+                )
+                continue
+
+            timestamp = timezone.now().strftime("%Y%m%d%H%M%S%f")
+            relative_path = f"documents/{request.user.id}/{timestamp}_{uploaded_file.name}"
+            saved_path = default_storage.save(relative_path, uploaded_file)
+
+            imported_document = ImportedDocument.objects.create(
+                collection=collection,
+                user=request.user,
+                title=Path(uploaded_file.name).stem.replace("_", " ").title(),
+                file_path=saved_path,
+                file_type=file_type,
+                file_size=uploaded_file.size,
+                status="processing",
+            )
+
+            if file_type == "xlsx":
+                imported_document.status = "completed"
+                imported_document.metadata = {"note": "XLSX upload saved. Use import_docs command for XLSX parsing."}
+                imported_document.save(update_fields=["status", "metadata", "updated_at"])
+                success_count += 1
+                continue
+
+            try:
+                parser = parser_factory.get_parser(extension)
+                sections = parser.parse(Path(default_storage.path(saved_path)))
+
+                category_name = Path(uploaded_file.name).stem.replace("_", " ").title()
+                category = Category.objects.filter(
+                    name=category_name,
+                    user=request.user,
+                    is_default=False,
+                ).first()
+                if not category:
+                    category = Category.add_root(
+                        name=category_name,
+                        description=f"Imported from {uploaded_file.name}",
+                        user=request.user,
+                        is_default=False,
+                    )
+
+                for order, section in enumerate(sections, start=1):
+                    Topic.objects.update_or_create(
+                        category=category,
+                        source_document=imported_document,
+                        title=section.title[:255],
+                        defaults={"content": section.content, "order": order},
+                    )
+
+                imported_document.status = "completed"
+                imported_document.metadata = {
+                    "sections": len(sections),
+                    "collection": collection.name,
+                }
+                imported_document.error_message = ""
+                imported_document.save(
+                    update_fields=["status", "metadata", "error_message", "updated_at"]
+                )
+                success_count += 1
+            except Exception as exc:
+                imported_document.status = "failed"
+                imported_document.error_message = str(exc)
+                imported_document.save(update_fields=["status", "error_message", "updated_at"])
+                fail_count += 1
+
+        if success_count:
+            messages.success(
+                request,
+                f"Imported {success_count} document(s) successfully.",
+            )
+        if fail_count:
+            messages.warning(
+                request,
+                f"{fail_count} document(s) failed to import. See status below.",
+            )
+
+        return redirect("core:import_documents")
+
+    return render(
+        request,
+        "core/import.html",
+        {"imported_documents": imported_documents},
+    )
 
 
 def execute_code(request):
