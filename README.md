@@ -578,6 +578,46 @@ UserProgress
 - [x] Discussion threads
 - [x] Public/private documents
 
+### Phase 9: Selenium Demo Automation + TinyLlama + Docker (Planned)
+**Goal**: Deliver end-to-end Selenium UI demo tests for all features and run AI on local TinyLlama in a Dockerized setup.
+
+#### 9.1 Selenium Test Foundation
+- [x] Create Selenium test framework structure (page objects, fixtures, waits, utilities)
+- [x] Add demo-focused test runner profiles (`demo`, `headless`, `ci`)
+- [x] Add artifact capture (screenshots + logs) for each test flow
+
+#### 9.2 Demo Data & Bootstrap
+- [x] Add deterministic mock/demo data management command
+- [x] Add demo users, collections, notes, shares, and search-ready content seeding
+- [x] Import `temp/docs/Python_Succintly.pdf` as required demo source
+
+#### 9.3 Full Feature Demo UI Tests (Selenium)
+- [x] Auth demo flows (register/login/profile/email verification path)
+- [x] Import demo flows (upload/import/status/history)
+- [x] Notes demo flows (CRUD/filter/search/rich text/threaded replies)
+- [x] Collections demo flows (My Imports/Default Imports/create/delete)
+- [x] AI demo flows (summarize/explain/Q&A)
+- [x] Search demo flows (full-text/semantic/facets/highlighting)
+- [x] Collaboration demo flows (share/toggle visibility/shared access)
+- [x] UX demo flows (three-panel navigation, dark mode, shortcuts, responsiveness checks)
+
+#### 9.4 TinyLlama Integration (Local Free Tier)
+- [ ] Add `tinyllama` provider to AI service abstraction
+- [ ] Add configuration for local TinyLlama endpoint/model settings
+- [ ] Add fallback logic and tests for provider availability
+- [ ] **Action required from user**: provide TinyLlama codebase/folder path so existing code can be reused
+
+#### 9.5 Dockerized End-to-End Demo Setup (Clubbed with TinyLlama)
+- [ ] Add/adjust Docker Compose to include app + TinyLlama runtime
+- [ ] Wire service-to-service configuration for local AI calls
+- [ ] Add one-command end-to-end demo startup (migrate/seed/run/tests)
+- [ ] Validate Selenium demo playback against dockerized stack
+
+#### 9.6 CI/Documentation
+- [ ] Add smoke subset for CI and full demo suite for local/nightly runs
+- [ ] Update README runbook with Selenium and TinyLlama + Docker instructions
+- [ ] Add troubleshooting guide for browser driver, containers, and local LLM issues
+
 ## 🚀 Deployment
 
 ### Using Docker
@@ -686,8 +726,14 @@ pytest tests/test_parsers.py -v
 # Run specific test case
 pytest tests/test_parsers.py::TestPDFParser::test_parse_pdf -v
 
-# Run UI automation tests
-pytest tests/ui_automation.py --driver=chrome
+# Seed deterministic demo data for UI playback
+python manage.py seed_demo_data --reset
+
+# Run Selenium UI demo playback tests (headless by default)
+RUN_SELENIUM_DEMO=1 python manage.py test tests.ui_automation -v 2
+
+# Optional: run with Firefox in headed mode
+RUN_SELENIUM_DEMO=1 SELENIUM_BROWSER=firefox SELENIUM_HEADLESS=0 python manage.py test tests.ui_automation -v 2
 ```
 
 ## 📖 API Documentation
@@ -817,7 +863,7 @@ MIT License - see LICENSE file for details
 
 ---
 
-**Current Status**: All roadmap phases completed ✅  
+**Current Status**: Phase 9 planning added (awaiting TinyLlama codebase path to begin implementation)  
 **Last Updated**: February 26, 2026  
 **Python Version**: 3.10+  
 **Django Version**: 5.2.11
