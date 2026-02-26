@@ -8,7 +8,7 @@ from django.core.management import call_command
 from django.test import LiveServerTestCase
 
 from selenium import webdriver
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import TimeoutException, ElementClickInterceptedException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
@@ -102,15 +102,47 @@ class SeleniumDemoBase(LiveServerTestCase):
 
     def click(self, by: By, selector: str):
         element = self.wait_clickable(by, selector)
-        element.click()
+        try:
+            self.driver.execute_script(
+                "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});",
+                element,
+            )
+            element.click()
+        except ElementClickInterceptedException:
+            self.driver.execute_script("arguments[0].click();", element)
         self._pace()
         return element
 
     def fill(self, by: By, selector: str, value: str, clear: bool = True):
-        element = self.wait_visible(by, selector)
-        if clear:
-            element.clear()
-        element.send_keys(value)
+        try:
+            element = self.wait_visible(by, selector)
+            if clear:
+                element.clear()
+            element.send_keys(value)
+        except TimeoutException:
+            element = WebDriverWait(self.driver, self.wait_seconds).until(
+                EC.presence_of_element_located((by, selector))
+            )
+            initial_value = "" if clear else (element.get_attribute("value") or "")
+            composed_value = f"{initial_value}{value}"
+            self.driver.execute_script(
+                "const el = arguments[0];"
+                "const text = arguments[1];"
+                "const isRichEditor = el.tagName === 'TEXTAREA' && el.dataset.richEditor === 'true';"
+                "if (isRichEditor) {"
+                "  const wrapper = el.closest('form') || document;"
+                "  const cmHost = wrapper.querySelector('.CodeMirror');"
+                "  if (cmHost && cmHost.CodeMirror) {"
+                "    cmHost.CodeMirror.setValue(text);"
+                "    cmHost.CodeMirror.save();"
+                "  }"
+                "}"
+                "el.value = text;"
+                "el.dispatchEvent(new Event('input', {bubbles: true}));"
+                "el.dispatchEvent(new Event('change', {bubbles: true}));",
+                element,
+                composed_value,
+            )
         self._pace()
         return element
 

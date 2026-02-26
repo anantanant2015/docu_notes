@@ -4,6 +4,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+if [[ -z "${DB_HOST_PORT:-}" ]] && ss -ltn | grep -q ':5432 '; then
+  export DB_HOST_PORT=55432
+  echo "[demo] host port 5432 is busy; using DB_HOST_PORT=${DB_HOST_PORT}"
+fi
+
 echo "[demo] starting docker stack (db + tiny-llm + web)..."
 docker compose up --build -d db tiny-llm web
 

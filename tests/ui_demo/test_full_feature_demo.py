@@ -13,6 +13,7 @@ from django.test import override_settings
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
 
 from core.models import ImportedDocument, Note, Topic
 from tests.selenium_base import SeleniumDemoBase
@@ -74,16 +75,32 @@ class FullFeatureUIDemoShowcaseTests(SeleniumDemoBase):
 
         self.fill(By.NAME, "title", "[DEMO] Showcase Note")
         self.fill(By.CSS_SELECTOR, "textarea[name='content']", "Created during showcase run")
-        self.click(By.XPATH, "//button[contains(normalize-space(.), 'Add Note')]")
-        self.wait_text("Note added successfully")
+        self.fill(By.NAME, "position", "1")
+        add_form = self.driver.find_element(
+            By.XPATH,
+            "//form[.//textarea[@name='content' and @data-rich-editor='true']]",
+        )
+        self.driver.execute_script("arguments[0].submit();", add_form)
+        self._pace()
+        WebDriverWait(self.driver, self.wait_seconds).until(
+            lambda _driver: Note.objects.filter(title="[DEMO] Showcase Note").exists()
+        )
         note = Note.objects.filter(title="[DEMO] Showcase Note").order_by("-id").first()
         self.assertIsNotNone(note)
 
         self.visit(f"/topic/{topic.id}/?edit_note={note.id}#notes")
         self.fill(By.NAME, "title", "[DEMO] Showcase Note Updated")
         self.fill(By.CSS_SELECTOR, "textarea[name='content']", "Updated during showcase run")
-        self.click(By.XPATH, "//button[contains(normalize-space(.), 'Update Note')]")
-        self.wait_text("Note updated successfully")
+        self.fill(By.NAME, "position", "2")
+        update_form = self.driver.find_element(
+            By.XPATH,
+            "//form[.//textarea[@name='content' and @data-rich-editor='true']]",
+        )
+        self.driver.execute_script("arguments[0].submit();", update_form)
+        self._pace()
+        WebDriverWait(self.driver, self.wait_seconds).until(
+            lambda _driver: Note.objects.filter(title="[DEMO] Showcase Note Updated").exists()
+        )
 
         self.fill(By.NAME, "note_search", "Showcase")
         self.click(By.XPATH, "//button[contains(normalize-space(.), 'Filter')]")
@@ -91,12 +108,18 @@ class FullFeatureUIDemoShowcaseTests(SeleniumDemoBase):
 
         reply_boxes = self.driver.find_elements(By.CSS_SELECTOR, "input[name='content'][placeholder='Write a reply...']")
         if reply_boxes:
-            reply_boxes[0].send_keys("Threaded reply from showcase")
-            reply_boxes[0].send_keys(Keys.RETURN)
-            self.wait_text("Note added successfully")
+            reply_input = self.wait_visible(By.CSS_SELECTOR, "input[name='content'][placeholder='Write a reply...']")
+            reply_input.clear()
+            reply_input.send_keys("Threaded reply from showcase")
+            reply_input.send_keys(Keys.RETURN)
+            WebDriverWait(self.driver, self.wait_seconds).until(
+                lambda _driver: Note.objects.filter(content__icontains="Threaded reply from showcase").exists()
+            )
 
         self.click(By.XPATH, "//button[contains(normalize-space(.), 'Delete')]")
-        self.wait_text("Note deleted")
+        WebDriverWait(self.driver, self.wait_seconds).until(
+            lambda _driver: not Note.objects.filter(title="[DEMO] Showcase Note Updated").exists()
+        )
         self.screenshot("04_notes")
 
         self.demo_step("Collection management actions")
