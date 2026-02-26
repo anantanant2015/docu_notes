@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Collaboration - DocuNotes{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h3 class="mb-3">Collaboration</h3>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <strong>My Documents</strong>
+                </div>
+                <div class="card-body">
+                    {% if my_documents %}
+                        {% for document in my_documents %}
+                            <div class="border rounded p-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <h6 class="mb-0">{{ document.title }}</h6>
+                                        <small class="text-muted">{{ document.file_type|upper }} • {{ document.collection.name }}</small>
+                                    </div>
+                                    <span class="badge {% if document.is_public %}bg-success{% else %}bg-secondary{% endif %}">
+                                        {% if document.is_public %}Public{% else %}Private{% endif %}
+                                    </span>
+                                </div>
+
+                                <form method="post" action="{% url 'core:toggle_document_visibility' document.id %}" class="mb-3">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">
+                                        Toggle Public/Private
+                                    </button>
+                                </form>
+
+                                <form method="post" action="{% url 'core:share_document' document.id %}" class="row g-2 align-items-end">
+                                    {% csrf_token %}
+                                    <div class="col-md-6">
+                                        <label class="form-label">Share with</label>
+                                        <input name="username" class="form-control" list="users-list" placeholder="Username" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check mt-4">
+                                            <input class="form-check-input" type="checkbox" name="can_edit" id="can_edit_{{ document.id }}">
+                                            <label class="form-check-label" for="can_edit_{{ document.id }}">Can edit</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 d-grid">
+                                        <button class="btn btn-success" type="submit">Share</button>
+                                    </div>
+                                </form>
+
+                                {% if document.shares.all %}
+                                    <div class="mt-2">
+                                        <small class="text-muted">Shared with:</small>
+                                        <div>
+                                            {% for share in document.shares.all %}
+                                                <span class="badge bg-light text-dark me-1">{{ share.shared_with.username }}{% if share.can_edit %} (edit){% endif %}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No imported documents available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <strong>Shared With Me</strong>
+                </div>
+                <div class="card-body">
+                    {% if shared_with_me %}
+                        <div class="list-group">
+                            {% for document in shared_with_me %}
+                                <div class="list-group-item">
+                                    <h6 class="mb-1">{{ document.title }}</h6>
+                                    <p class="small text-muted mb-1">Owner: {{ document.user.username|default:"System" }}</p>
+                                    <span class="badge bg-info text-dark">{{ document.file_type|upper }}</span>
+                                    {% if document.is_public %}
+                                        <span class="badge bg-success">Public</span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No shared documents yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <datalist id="users-list">
+        {% for user in users %}
+            <option value="{{ user.username }}">
+        {% endfor %}
+    </datalist>
+</div>
+{% endblock %}

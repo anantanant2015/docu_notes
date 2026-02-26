@@ -11,6 +11,7 @@ from .models import (
     UserProgress,
     DocumentCollection,
     ImportedDocument,
+    DocumentShare,
 )
 
 
@@ -169,18 +170,19 @@ class ImportedDocumentAdmin(admin.ModelAdmin):
         "file_type",
         "collection",
         "user",
+        "is_public",
         "status",
         "file_size_kb",
         "created_at",
     )
-    list_filter = ("file_type", "status", "collection", "created_at")
+    list_filter = ("file_type", "status", "is_public", "collection", "created_at")
     search_fields = ("title", "user__username", "collection__name")
     ordering = ("-created_at",)
     readonly_fields = ("created_at", "updated_at", "file_size_kb")
     fieldsets = (
         ("Basic Information", {"fields": ("title", "collection", "user")}),
         ("File Information", {"fields": ("file_path", "file_type", "file_size_kb")}),
-        ("Status", {"fields": ("status", "error_message")}),
+        ("Status", {"fields": ("status", "is_public", "error_message")}),
         ("Metadata", {"fields": ("metadata",), "classes": ("wide",)}),
         (
             "Timestamps",
@@ -193,4 +195,14 @@ class ImportedDocumentAdmin(admin.ModelAdmin):
         return f"{obj.file_size / 1024:.2f} KB" if obj.file_size else "0 KB"
 
     file_size_kb.short_description = "File Size"
+
+
+@admin.register(DocumentShare)
+class DocumentShareAdmin(admin.ModelAdmin):
+    """Admin for DocumentShare model"""
+
+    list_display = ("document", "shared_by", "shared_with", "can_edit", "created_at")
+    list_filter = ("can_edit", "created_at")
+    search_fields = ("document__title", "shared_by__username", "shared_with__username")
+    ordering = ("-created_at",)
 

@@ -307,6 +307,10 @@ class ImportedDocument(models.Model):
     status = models.CharField(
         max_length=20, choices=STATUS_CHOICES, default="pending"
     )
+    is_public = models.BooleanField(
+        default=False,
+        help_text="Whether this document is publicly visible to authenticated users.",
+    )
     error_message = models.TextField(
         blank=True, null=True, help_text="Error message if processing failed"
     )
@@ -325,4 +329,37 @@ class ImportedDocument(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.file_type.upper()})"
+
+
+class DocumentShare(models.Model):
+    """
+    Explicit sharing relationship between users for imported documents.
+    """
+
+    document = models.ForeignKey(
+        ImportedDocument,
+        on_delete=models.CASCADE,
+        related_name="shares",
+    )
+    shared_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="document_shares_sent",
+    )
+    shared_with = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="document_shares_received",
+    )
+    can_edit = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Document Share"
+        verbose_name_plural = "Document Shares"
+        unique_together = ("document", "shared_with")
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.document.title} shared with {self.shared_with.username}"
 

@@ -9,6 +9,7 @@ from django.urls import reverse
 
 from core.models import ImportedDocument, Topic, Category, Note
 from core.models import DocumentCollection
+from core.models import DocumentShare
 from core.parsers import (
 	ParserFactory,
 	TextDocumentParser,
@@ -330,3 +331,68 @@ class SearchDiscoveryTests(TestCase):
 	def test_search_highlighting_is_applied(self):
 		response = self.client.get(reverse("core:search"), {"q": "python"})
 		self.assertContains(response, "<mark>", html=False)
+
+
+class CollaborationTests(TestCase):
+	def setUp(self):
+		self.owner = User.objects.create_user(
+			username="owner",
+			email="owner@example.com",
+			password="StrongPass123!",
+		)
+		self.receiver = User.objects.create_user(
+			username="receiver",
+			email="receiver@example.com",
+			password="StrongPass123!",
+		)
+		self.collection = DocumentCollection.objects.create(
+			user=self.owner,
+			name="Owner Collection",
+		)
+		self.document = ImportedDocument.objects.create(
+			collection=self.collection,
+			user=self.owner,
+			title="Shared Doc",
+			file_path="documents/shared_doc.txt",
+			file_type="txt",
+			file_size=128,
+			status="completed",
+		)
+
+	def test_share_document_creates_share_relation(self):
+		self.client.login(username="owner", password="StrongPass123!")
+		response = self.client.post(
+			reverse("core:share_document", kwargs={"document_id": self.document.id}),
+			{"username": "receiver", "can_edit": "on"},
+		)
+		self.assertRedirects(response, reverse("core:collaboration"))
+		share = DocumentShare.objects.get(document=self.document, shared_with=self.receiver)
+		self.assertTrue(share.can_edit)
+
+	def test_toggle_visibility_switches_public_state(self):
+		self.client.login(username="owner", password="StrongPass123!")
+		response = self.client.post(
+			reverse(
+				"core:toggle_document_visibility",
+				kwargs={"document_id": self.document.id},
+			)
+		)
+		self.assertRedirects(response, reverse("core:collaboration"))
+		self.document.refresh_from_db()
+		self.assertTrue(self.document.is_public)
+
+	def test_topic_detail_includes_shared_notes(self):
+		category = Category.add_root(name="Collab Category")
+		topic = Topic.objects.create(category=category, title="Collab Topic", content="X")
+		Note.objects.create(
+			topic=topic,
+			user=self.owner,
+			title="Shared Note",
+			content="Visible to collaborators",
+			is_shared=True,
+		)
+
+		self.client.login(username="receiver", password="StrongPass123!")
+		response = self.client.get(reverse("core:topic_detail", kwargs={"pk": topic.id}))
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, "Shared Note")

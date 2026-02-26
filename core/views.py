@@ -5,6 +5,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.core.files.storage import default_storage
 from django.core.cache import cache
@@ -15,7 +16,7 @@ from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
 from .models import Category, Topic, UserProgress
-from .models import DocumentCollection, ImportedDocument, Note
+from .models import DocumentCollection, ImportedDocument, Note, DocumentShare
 from .parsers import ParserFactory
 from .ai_service import AIService
 from .forms import NoteForm
@@ -74,7 +75,9 @@ def topic_detail(request, pk):
 
     notes = topic.notes.select_related("user")
     if request.user.is_authenticated:
-        notes = notes.filter(Q(user=request.user) | Q(user__isnull=True))
+        notes = notes.filter(
+            Q(user=request.user) | Q(user__isnull=True) | Q(is_shared=True)
+        )
     else:
         notes = notes.filter(user__isnull=True)
 
@@ -90,6 +93,7 @@ def topic_detail(request, pk):
         notes = notes.filter(note_type=note_type)
 
     notes = notes.order_by("position", "order", "created_at")
+    top_level_notes = notes.filter(parent_note__isnull=True)
 
     note_form = NoteForm()
     edit_note = None
@@ -104,6 +108,7 @@ def topic_detail(request, pk):
         "topic": topic,
         "user_progress": user_progress,
         "notes": notes,
+        "top_level_notes": top_level_notes,
         "note_search": note_search,
         "note_type": note_type,
         "note_form": note_form,
@@ -137,6 +142,13 @@ def add_note_view(request, pk):
         note = form.save(commit=False)
         note.topic = topic
         note.user = request.user
+        parent_note_id = request.POST.get("parent_note_id")
+        if parent_note_id and parent_note_id.isdigit():
+            parent_note = Note.objects.filter(
+                pk=int(parent_note_id),
+                topic=topic,
+            ).first()
+            note.parent_note = parent_note
         if note.order == 0:
             max_order = (
                 Note.objects.filter(topic=topic, user=request.user).aggregate(Max("order")).get("order__max")
@@ -500,6 +512,82 @@ def delete_collection_view(request, collection_id):
     collection.delete()
     messages.info(request, "Collection deleted.")
     return redirect("core:collections")
+
+
+@login_required
+def collaboration_view(request):
+    """Show sharing controls and documents shared with the user."""
+    User = get_user_model()
+
+    my_documents = ImportedDocument.objects.filter(user=request.user).select_related(
+        "collection"
+    ).prefetch_related("shares__shared_with")
+
+    shared_with_me = ImportedDocument.objects.filter(
+        Q(is_public=True) | Q(shares__shared_with=request.user)
+    ).exclude(user=request.user).select_related("collection", "user").distinct()
+
+    users = User.objects.exclude(pk=request.user.pk).order_by("username")
+
+    return render(
+        request,
+        "core/collaboration.html",
+        {
+            "my_documents": my_documents,
+            "shared_with_me": shared_with_me,
+            "users": users,
+        },
+    )
+
+
+@login_required
+@require_http_methods(["POST"])
+def share_document_view(request, document_id):
+    """Share a document with another user."""
+    document = get_object_or_404(ImportedDocument, pk=document_id, user=request.user)
+    username = request.POST.get("username", "").strip()
+    can_edit = request.POST.get("can_edit") == "on"
+
+    if not username:
+        messages.error(request, "Please choose a user to share with.")
+        return redirect("core:collaboration")
+
+    User = get_user_model()
+    target_user = User.objects.filter(username=username).first()
+
+    if not target_user:
+        messages.error(request, "Selected user was not found.")
+        return redirect("core:collaboration")
+
+    if target_user == request.user:
+        messages.warning(request, "You already own this document.")
+        return redirect("core:collaboration")
+
+    share, created = DocumentShare.objects.update_or_create(
+        document=document,
+        shared_with=target_user,
+        defaults={"shared_by": request.user, "can_edit": can_edit},
+    )
+
+    if created:
+        messages.success(request, f"Shared '{document.title}' with {target_user.username}.")
+    else:
+        messages.info(request, f"Updated sharing settings for {target_user.username}.")
+
+    return redirect("core:collaboration")
+
+
+@login_required
+@require_http_methods(["POST"])
+def toggle_document_visibility_view(request, document_id):
+    """Toggle document public/private visibility."""
+    document = get_object_or_404(ImportedDocument, pk=document_id, user=request.user)
+    document.is_public = not document.is_public
+    document.save(update_fields=["is_public", "updated_at"])
+
+    state = "public" if document.is_public else "private"
+    messages.success(request, f"Document '{document.title}' is now {state}.")
+    return redirect("core:collaboration")
 
 
 def execute_code(request):

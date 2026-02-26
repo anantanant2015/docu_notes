@@ -6,6 +6,13 @@ app_name = "core"
 urlpatterns = [
     path("", views.index, name="index"),
     path("search/", views.search_view, name="search"),
+    path("collaboration/", views.collaboration_view, name="collaboration"),
+    path("collaboration/share/<int:document_id>/", views.share_document_view, name="share_document"),
+    path(
+        "collaboration/visibility/<int:document_id>/",
+        views.toggle_document_visibility_view,
+        name="toggle_document_visibility",
+    ),
     path("imports/", views.import_documents_view, name="import_documents"),
     path("collections/", views.collections_view, name="collections"),
     path("collections/create/", views.create_collection_view, name="create_collection"),
