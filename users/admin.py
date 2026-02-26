@@ -11,6 +11,7 @@ class CustomUserAdmin(BaseUserAdmin):
     list_display = (
         "username",
         "email",
+        "email_verified",
         "first_name",
         "last_name",
         "is_instructor",
@@ -19,6 +20,7 @@ class CustomUserAdmin(BaseUserAdmin):
         "is_active",
     )
     list_filter = (
+        "email_verified",
         "is_instructor",
         "is_student",
         "is_staff",
@@ -31,7 +33,10 @@ class CustomUserAdmin(BaseUserAdmin):
 
     fieldsets = (
         (None, {"fields": ("username", "password")}),
-        ("Personal info", {"fields": ("first_name", "last_name", "email", "bio")}),
+        (
+            "Personal info",
+            {"fields": ("first_name", "last_name", "email", "email_verified", "bio")},
+        ),
         ("Roles", {"fields": ("is_instructor", "is_student"), "classes": ("wide",)}),
         ("Profile", {"fields": ("profile_picture",), "classes": ("wide",)}),
         (

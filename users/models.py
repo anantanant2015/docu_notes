@@ -12,6 +12,9 @@ class CustomUser(AbstractUser):
         default=False, help_text="Is this user an instructor?"
     )
     is_student = models.BooleanField(default=True, help_text="Is this user a student?")
+    email_verified = models.BooleanField(
+        default=True, help_text="Has this user verified their email address?"
+    )
     bio = models.TextField(blank=True, null=True, help_text="User biography")
     profile_picture = models.ImageField(
         upload_to="profile_pictures/", blank=True, null=True

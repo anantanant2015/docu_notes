@@ -84,6 +84,19 @@ class UserLoginForm(AuthenticationForm):
     )
 
 
+class ResendVerificationForm(forms.Form):
+    """
+    Form to request a fresh email verification link.
+    """
+
+    email = forms.EmailField(
+        required=True,
+        widget=forms.EmailInput(
+            attrs={"class": "form-control", "placeholder": "Enter your registered email"}
+        ),
+    )
+
+
 class UserProfileForm(forms.ModelForm):
     """
     Form for updating user profile information.
