@@ -7,10 +7,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.files.storage import default_storage
 from django.utils import timezone
+from django.db.models import Q, Max
+from django.urls import reverse
 
 from .models import Category, Topic, UserProgress
-from .models import DocumentCollection, ImportedDocument
+from .models import DocumentCollection, ImportedDocument, Note
 from .parsers import ParserFactory
+from .forms import NoteForm
 
 
 def index(request):
@@ -41,6 +44,8 @@ def topic_detail(request, pk):
     """Return topic detail; if HTMX request, return partial content only."""
     topic = get_object_or_404(Topic, pk=pk)
     user_progress = None
+    note_search = request.GET.get("note_search", "").strip()
+    note_type = request.GET.get("note_type", "").strip()
 
     # Fetch user progress if authenticated
     if request.user.is_authenticated:
@@ -48,7 +53,44 @@ def topic_detail(request, pk):
             user=request.user, topic=topic
         ).first()
 
-    context = {"topic": topic, "user_progress": user_progress}
+    notes = topic.notes.select_related("user")
+    if request.user.is_authenticated:
+        notes = notes.filter(Q(user=request.user) | Q(user__isnull=True))
+    else:
+        notes = notes.filter(user__isnull=True)
+
+    if note_search:
+        notes = notes.filter(
+            Q(title__icontains=note_search)
+            | Q(content__icontains=note_search)
+            | Q(section_id__icontains=note_search)
+        )
+
+    allowed_note_types = {"text", "code", "warning", "tip", "example"}
+    if note_type in allowed_note_types:
+        notes = notes.filter(note_type=note_type)
+
+    notes = notes.order_by("position", "order", "created_at")
+
+    note_form = NoteForm()
+    edit_note = None
+    edit_note_form = None
+    edit_note_id = request.GET.get("edit_note")
+    if request.user.is_authenticated and edit_note_id:
+        edit_note = Note.objects.filter(pk=edit_note_id, topic=topic, user=request.user).first()
+        if edit_note:
+            edit_note_form = NoteForm(instance=edit_note)
+
+    context = {
+        "topic": topic,
+        "user_progress": user_progress,
+        "notes": notes,
+        "note_search": note_search,
+        "note_type": note_type,
+        "note_form": note_form,
+        "edit_note": edit_note,
+        "edit_note_form": edit_note_form,
+    }
 
     if (
         request.headers.get("HX-Request") == "true"
@@ -63,6 +105,58 @@ def sidebar_partial(request):
     """Return the sidebar partial (useful for HTMX swaps)."""
     categories = Category.get_root_nodes().order_by("name")
     return render(request, "core/partials/sidebar.html", {"categories": categories})
+
+
+@login_required
+@require_http_methods(["POST"])
+def add_note_view(request, pk):
+    """Create a user note under the selected topic."""
+    topic = get_object_or_404(Topic, pk=pk)
+    form = NoteForm(request.POST)
+
+    if form.is_valid():
+        note = form.save(commit=False)
+        note.topic = topic
+        note.user = request.user
+        if note.order == 0:
+            max_order = (
+                Note.objects.filter(topic=topic, user=request.user).aggregate(Max("order")).get("order__max")
+                or 0
+            )
+            note.order = max_order + 1
+        note.save()
+        messages.success(request, "Note added successfully.")
+    else:
+        messages.error(request, "Unable to add note. Please check the form fields.")
+
+    return redirect("core:topic_detail", pk=topic.pk)
+
+
+@login_required
+@require_http_methods(["POST"])
+def update_note_view(request, note_id):
+    """Update an existing user-owned note."""
+    note = get_object_or_404(Note, pk=note_id, user=request.user)
+    form = NoteForm(request.POST, instance=note)
+
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Note updated successfully.")
+        return redirect("core:topic_detail", pk=note.topic_id)
+
+    messages.error(request, "Unable to update note. Please check the form fields.")
+    return redirect(f"{reverse('core:topic_detail', kwargs={'pk': note.topic_id})}?edit_note={note.id}")
+
+
+@login_required
+@require_http_methods(["POST"])
+def delete_note_view(request, note_id):
+    """Delete an existing user-owned note."""
+    note = get_object_or_404(Note, pk=note_id, user=request.user)
+    topic_id = note.topic_id
+    note.delete()
+    messages.info(request, "Note deleted.")
+    return redirect("core:topic_detail", pk=topic_id)
 
 
 @login_required

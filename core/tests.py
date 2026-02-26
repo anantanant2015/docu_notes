@@ -6,7 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
-from core.models import ImportedDocument, Topic
+from core.models import ImportedDocument, Topic, Category, Note
 from core.parsers import (
 	ParserFactory,
 	TextDocumentParser,
@@ -92,3 +92,83 @@ class ImportDocumentsViewTests(TestCase):
 		imported_document = ImportedDocument.objects.get(user=self.user)
 		self.assertEqual(imported_document.status, "completed")
 		self.assertGreaterEqual(Topic.objects.filter(source_document=imported_document).count(), 1)
+
+
+class NoteFeaturesTests(TestCase):
+	def setUp(self):
+		self.user = User.objects.create_user(
+			username="noteuser",
+			email="noteuser@example.com",
+			password="StrongPass123!",
+		)
+		self.client.login(username="noteuser", password="StrongPass123!")
+		self.category = Category.add_root(name="Testing Notes")
+		self.topic = Topic.objects.create(
+			category=self.category,
+			title="Topic A",
+			content="Topic content",
+		)
+
+	def test_add_update_delete_note(self):
+		add_response = self.client.post(
+			reverse("core:add_note", kwargs={"pk": self.topic.id}),
+			{
+				"title": "My Note",
+				"content": "Initial note content",
+				"note_type": "text",
+				"section_id": "intro",
+				"position": 1,
+				"is_shared": True,
+			},
+		)
+		self.assertRedirects(add_response, reverse("core:topic_detail", kwargs={"pk": self.topic.id}))
+
+		note = Note.objects.get(topic=self.topic, user=self.user, title="My Note")
+		update_response = self.client.post(
+			reverse("core:update_note", kwargs={"note_id": note.id}),
+			{
+				"title": "My Note Updated",
+				"content": "Updated note content",
+				"note_type": "code",
+				"section_id": "intro",
+				"position": 2,
+				"is_shared": True,
+			},
+		)
+		self.assertRedirects(update_response, reverse("core:topic_detail", kwargs={"pk": self.topic.id}))
+
+		note.refresh_from_db()
+		self.assertEqual(note.title, "My Note Updated")
+		self.assertEqual(note.note_type, "code")
+
+		delete_response = self.client.post(
+			reverse("core:delete_note", kwargs={"note_id": note.id})
+		)
+		self.assertRedirects(delete_response, reverse("core:topic_detail", kwargs={"pk": self.topic.id}))
+		self.assertFalse(Note.objects.filter(id=note.id).exists())
+
+	def test_topic_detail_filters_notes_by_search_and_type(self):
+		Note.objects.create(
+			topic=self.topic,
+			user=self.user,
+			title="Python Tip",
+			content="Use virtual environments",
+			note_type="tip",
+		)
+		Note.objects.create(
+			topic=self.topic,
+			user=self.user,
+			title="Warning Note",
+			content="Do not hardcode secrets",
+			note_type="warning",
+		)
+
+		response = self.client.get(
+			reverse("core:topic_detail", kwargs={"pk": self.topic.id}),
+			{"note_search": "python", "note_type": "tip"},
+		)
+
+		self.assertEqual(response.status_code, 200)
+		notes = list(response.context["notes"])
+		self.assertEqual(len(notes), 1)
+		self.assertEqual(notes[0].title, "Python Tip")
